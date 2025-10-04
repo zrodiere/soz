@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOZ Detection Project Timeline</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            padding: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+            color: white;
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+            transform: translateY(-1px);
+            transition: all 0.2s ease;
+        }
+
+        .phase-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+            text-align: center;
+            font-size: 16px;
+            padding: 15px;
+        }
+
+        .phase-header td {
+            border-bottom: none;
+        }
+
+        .task-name {
+            font-weight: 600;
+            color: #2d3748;
+            min-width: 250px;
+        }
+
+        .task-owner {
+            color: #4a5568;
+            font-style: italic;
+            min-width: 180px;
+        }
+
+        .task-date {
+            color: #718096;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            min-width: 100px;
+        }
+
+        .task-duration {
+            text-align: center;
+            color: #2b6cb0;
+            font-weight: bold;
+            min-width: 80px;
+        }
+
+        .duration-badge {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .duration-1 { background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); }
+        .duration-2 { background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%); }
+        .duration-3 { background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%); }
+        .duration-5 { background: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%); }
+        .duration-6 { background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%); }
+        .duration-7 { background: linear-gradient(135deg, #38b2ac 0%, #319795 100%); }
+        .duration-9 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+
+        .completed-task {
+            opacity: 0.7;
+            background-color: #f0fff4;
+        }
+
+        .completed-task .task-name {
+            text-decoration: line-through;
+            color: #68d391;
+        }
+
+        .active-task {
+            background-color: #fffaf0;
+            border-left: 4px solid #ed8936;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-completed { background-color: #48bb78; }
+        .status-active { background-color: #ed8936; }
+        .status-upcoming { background-color: #4299e1; }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .header p { font-size: 1em; }
+            th, td { padding: 8px 6px; font-size: 12px; }
+            .task-name { min-width: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>SOZ Detection Project</h1>
+            <p>Project Timeline & Task Distribution</p>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">Task Title</th>
+                        <th style="width: 20%;">Task Owner</th>
+                        <th style="width: 15%;">Start Date</th>
+                        <th style="width: 15%;">Due Date</th>
+                        <th style="width: 10%;">Duration</th>
+                        <th style="width: 15%;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Table content will be generated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Load CSV data automatically on page load
+        window.onload = function() {
+            console.log('Loading CSV from external file...');
+            fetch('project-tasks.csv')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return response.text();
+                })
+                .then(csvText => {
+                    console.log('CSV loaded successfully, length:', csvText.length);
+                    const tasksData = parseCSV(csvText);
+                    console.log('Parsed tasks:', tasksData.length);
+                    renderTable(tasksData);
+                })
+                .catch(error => {
+                    console.error('Error loading CSV:', error);
+                    // Show error message
+                    document.querySelector('tbody').innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 40px; color: #d32f2f;">Unable to load CSV file: ${error.message}</td></tr>`;
+                });
+        };
+
+        function parseCSV(csvText) {
+            const lines = csvText.split('\n');
+            const headers = lines[0].split(',');
+            const data = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                if (lines[i].trim()) {
+                    const values = lines[i].split(',');
+                    if (values.length >= headers.length) {
+                        const task = {};
+                        headers.forEach((header, index) => {
+                            task[header.trim()] = values[index] ? values[index].trim() : '';
+                        });
+                        data.push(task);
+                    }
+                }
+            }
+            return data;
+        }
+
+        function renderTable(tasksData) {
+            const tableBody = document.querySelector('tbody');
+            tableBody.innerHTML = '';
+            
+            let currentPhase = '';
+            
+            tasksData.forEach(task => {
+                // Add phase header if phase changed
+                if (task.Phase && task.Phase !== currentPhase) {
+                    currentPhase = task.Phase;
+                    const phaseRow = document.createElement('tr');
+                    phaseRow.className = 'phase-header';
+                    phaseRow.innerHTML = `<td colspan="6">📋 ${currentPhase.toUpperCase()}</td>`;
+                    tableBody.appendChild(phaseRow);
+                }
+                
+                // Create task row
+                const row = document.createElement('tr');
+                
+                // Determine row class based on status
+                if (task.Status === 'Completed') {
+                    row.className = 'completed-task';
+                } else if (task.Status === 'Active') {
+                    row.className = 'active-task';
+                }
+                
+                // Determine status display
+                let statusDisplay = '';
+                if (task.Status === 'Completed') {
+                    statusDisplay = '<span class="status-dot status-completed"></span>✅ Completed';
+                } else if (task.Status === 'Active') {
+                    statusDisplay = '<span class="status-dot status-active"></span>🔥 Active';
+                } else {
+                    statusDisplay = '<span class="status-dot status-upcoming"></span>📅 Upcoming';
+                }
+                
+                // Determine duration badge class
+                const durationClass = `duration-${task.Duration}`;
+                
+                row.innerHTML = `
+                    <td class="task-name">${task['Task Title']}</td>
+                    <td class="task-owner">${task['Task Owner']}</td>
+                    <td class="task-date">${task['Start Date']}</td>
+                    <td class="task-date">${task['Due Date']}</td>
+                    <td class="task-duration"><span class="duration-badge ${durationClass}">${task.Duration} days</span></td>
+                    <td>${statusDisplay}</td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,11 +1,498 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>SOZ Detection</title>
-</head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Learning for Seizure Onset Zone Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #fff;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .authors {
+            font-size: 1rem;
+            color: #34495e;
+            margin-bottom: 10px;
+        }
+
+        .institution {
+            font-size: 0.9rem;
+            color: #95a5a6;
+            margin-bottom: 10px;
+        }
+
+        .date {
+            font-size: 0.9rem;
+            color: #95a5a6;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            text-decoration: none;
+            color: #34495e;
+            padding: 10px 20px;
+            margin: 0 10px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .nav a:hover {
+            background-color: #34495e;
+            color: white;
+        }
+
+        .section {
+            margin-bottom: 50px;
+            padding: 30px 0;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 400;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            border-left: 4px solid #3498db;
+            padding-left: 20px;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            font-weight: 400;
+            margin-bottom: 15px;
+            color: #34495e;
+            margin-top: 25px;
+        }
+
+        p {
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        .datasets {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+
+        .dataset-item {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .dataset-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .dataset-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .dataset-link {
+            color: #3498db;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .dataset-link:hover {
+            text-decoration: underline;
+        }
+
+        .methods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 25px 0;
+        }
+
+        .method-card {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+        }
+
+        .method-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .metrics {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            margin: 10px;
+            min-width: 150px;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #3498db;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .references {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: 5px;
+            margin-top: 30px;
+        }
+
+        .reference {
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .reference-number {
+            font-weight: 600;
+            color: #3498db;
+        }
+
+        .team-section {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: 5px;
+            margin-top: 30px;
+        }
+
+        .team-member {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .team-member:last-child {
+            border-bottom: none;
+        }
+
+        .member-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .member-contributions {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .method-card img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(52, 152, 219, 0.3);
+            border: 2px solid #3498db;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 15px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .nav {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .nav a {
+                margin: 5px 0;
+                width: 200px;
+                text-align: center;
+            }
+
+            .methods-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
 <body>
-<h1>SOZ Detection Project. Starter Page.</h1>
+    <header class="header">
+        <h1>Machine Learning for Seizure Onset Zone Detection from sEEG Data</h1>
+        <div class="subtitle">A Comprehensive Approach to Automated Epileptogenic Zone Identification</div>
+        <div class="authors">Alexiou Anna, Saraf Agam, Tsang Austin, Rodiere Zacharie, Warner Tyler</div>
+        <div class="institution">Machine Learning Class | Georgia Institute of Technology</div>
+        <div class="date">September 2025</div>
+    </header>
+
+    <nav class="nav">
+        <a href="#literature">Literature Review</a>
+        <a href="#datasets">Datasets</a>
+        <a href="#problem">Problem Definition</a>
+        <a href="#methods">Methods</a>
+        <a href="#results">Results</a>
+        <a href="#team">Team</a>
+    </nav>
+
+    <main>
+        <section id="literature" class="section">
+            <h2>Literature Review</h2>
+            <p>Epilepsy affects over 50 million people worldwide, and about 30% of patients suffer from drug-resistant epilepsy, for whom surgery is often the only curative option. The success of surgical intervention depends critically on the accurate identification of the epileptogenic zone (EZ), specifically the Seizure Onset Zone (SOZ), the region where seizures originate.</p>
+            
+            <p>Stereo-electroencephalography (sEEG), which involves intracranial recordings from depth electrodes, has become a gold standard for delineating the SOZ due to its ability to capture high-resolution spatiotemporal activity.</p>
+
+            <h3>Key Biomarkers for SOZ Detection</h3>
+            <ul style="margin-left: 20px; margin-bottom: 20px;">
+                <li><strong>High Frequency Oscillations (HFOs):</strong> 80-500 Hz signals considered reliable markers</li>
+                <li><strong>Interictal Spikes:</strong> Interictal epileptiform discharges remain standard clinical markers</li>
+                <li><strong>Phase-Amplitude Coupling (PAC):</strong> Captures cross-frequency interactions</li>
+                <li><strong>Connectivity:</strong> Functional connectivity adds valuable information for SOZ localization</li>
+            </ul>
+
+            <p>Traditional approaches rely heavily on expert visual review, which is time-consuming, subjective, and prone to inter-rater variability. Machine learning methods including CNNs, RNNs, GNNs, and Transformers have shown promise in automating this process.</p>
+        </section>
+
+        <section id="datasets" class="section">
+            <h2>Dataset Description</h2>
+            <p>We will employ four multi-center datasets to ensure variability in acquisition protocols, electrode configurations, and patient demographics. This heterogeneity will allow us to test the generalizability of our models across centers and clinical settings.</p>
+            
+            <div class="datasets">
+                <div class="dataset-item">
+                    <div class="dataset-title">HUP iEEG Dataset</div>
+                    <p>De-identified patient data (n=58) containing electrophysiologic data for interictal and ictal periods from the Hospital of the University of Pennsylvania.</p>
+                    <a href="https://nemar.org/dataexplorer/detail?dataset_id=ds004100" class="dataset-link">View Dataset</a>
+                </div>
+
+                <div class="dataset-item">
+                    <div class="dataset-title">Epilepsy iEEG Interictal Multicenter Dataset</div>
+                    <p>De-identified patient data (n=39) containing iEEG recordings with sleep/wake state annotations from multiple centers including NIH, Johns Hopkins, and University of Miami.</p>
+                    <a href="https://nemar.org/dataexplorer/detail?dataset_id=ds003876" class="dataset-link">View Dataset</a>
+                </div>
+
+                <div class="dataset-item">
+                    <div class="dataset-title">Fragility Multi-Center Retrospective Study</div>
+                    <p>De-identified patient data (n=100) containing iEEG and EEG data from 5 centers, with 4 centers' data publicly available.</p>
+                    <a href="https://nemar.org/dataexplorer/detail?dataset_id=ds003029" class="dataset-link">View Dataset</a>
+                </div>
+
+                <div class="dataset-item">
+                    <div class="dataset-title">CHUL Dataset (Centrale Hospitalier Universitaire de Lyon)</div>
+                    <p>Intracranial EEG recordings from patients undergoing pre-surgical evaluation. This dataset is not publicly available but will be used for training.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="problem" class="section">
+            <h2>Problem Definition and Motivation</h2>
+            <p>For patients with drug-resistant focal epilepsy, surgical resection of the SOZ can be curative. However, the main clinical challenge lies in accurately identifying the SOZ from sEEG recordings. Mislocalization leads to failed surgeries and persistent seizures.</p>
+
+            <p>Current manual approaches are inefficient and limited by subjective interpretation. Our motivation is to develop machine learning models that can automatically detect the SOZ with high accuracy, robustness across datasets, and interpretability aligned with known biomarkers.</p>
+
+            <p>The project's impact extends beyond accuracy: automating SOZ detection can reduce diagnostic time, improve consistency, and potentially expand surgical candidacy by making evaluation more scalable.</p>
+        </section>
+
+        <section id="methods" class="section">
+            <h2>Proposed Solutions</h2>
+            
+            <h3>Preprocessing Pipeline</h3>
+            <p>We adopt a multi-pronged preprocessing pipeline combining time-frequency decomposition with clinically validated biomarkers:</p>
+
+            <div class="methods-grid">
+                <div class="method-card">
+                    <div class="method-title">Wavelet Packet Transform (WPT)</div>
+                    <p>Five levels of decomposition with Daubechies-4 basis to generate localized time-frequency features for each channel.</p>
+                </div>
+
+                <div class="method-card">
+                    <div class="method-title">High-Frequency Oscillations</div>
+                    <p>Automated HFO detection (80-500 Hz) from WPT representation provides features sensitive to microstructural pathological activity.</p>
+                </div>
+
+                <div class="method-card">
+                    <div class="method-title">Interictal Spikes</div>
+                    <p>Interictal epileptiform discharges are standard clinical markers of epileptogenic zones.</p>
+                </div>
+
+                <div class="method-card">
+                    <div class="method-title">Connectivity Features</div>
+                    <p>Functional connectivity measures including Amplitude Envelope Correlation (AEC) and Phase-Locking Value (PLV).</p>
+                </div>
+            </div>
+
+            <h3>Machine Learning Models</h3>
+            <div class="methods-grid">
+                <div class="method-card">
+                    <div class="method-title">Transformer Encoder with Spatial Attention</div>
+                    <p>Learns channel-wise temporal representations with spatial attention module to highlight inter-channel relationships. Uses pretraining via spatial contrastive learning.</p>
+                    <div style="margin-top: 15px; text-align: center;">
+                        <a href="img/model_v2.png" target="_blank" style="display: inline-block; transition: all 0.3s ease;">
+                            <img src="img/model_v2.png" alt="Transformer Model Architecture" style="max-width: 100%; height: auto; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s ease; cursor: pointer;">
+                        </a>
+                    </div>
+                </div>
+
+                <div class="method-card">
+                    <div class="method-title">Diffusion Convolutional Gated Recurrent Unit (DCGRU)</div>
+                    <p>Models the graph structure of sEEG electrodes, trained in a self-supervised manner to predict the Discrete Fourier Transform of signals.</p>
+                    <div style="margin-top: 15px; text-align: center;">
+                        <a href="img/dcgru.png" target="_blank" style="display: inline-block; transition: all 0.3s ease;">
+                            <img src="img/dcgru.png" alt="DCGRU Model Architecture" style="max-width: 100%; height: auto; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s ease; cursor: pointer;">
+                        </a>
+                    </div>
+                </div>
+
+                <div class="method-card">
+                    <div class="method-title">Support Vector Machine (SVM)</div>
+                    <p>Classical machine learning baseline using extracted time-frequency features, providing interpretability and comparison to deep models.</p>
+                    <div style="margin-top: 15px; text-align: center;">
+                        <a href="img/svm.png" target="_blank" style="display: inline-block; transition: all 0.3s ease;">
+                            <img src="img/svm.png" alt="SVM Model Architecture" style="max-width: 100%; height: auto; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s ease; cursor: pointer;">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="results" class="section">
+            <h2>Expected Results and Evaluation</h2>
+            
+            <h3>Evaluation Metrics</h3>
+            <p>Since the SOZ is a physical region in the brain but we can only assign binary labels to each electrical contact, evaluation will be performed in terms of channel-wise binary classification:</p>
+
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-value">≥0.80</div>
+                    <div class="metric-label">AUROC</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">High</div>
+                    <div class="metric-label">Recall</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">Balanced</div>
+                    <div class="metric-label">F1 Score</div>
+                </div>
+            </div>
+
+            <h3>Expected Performance</h3>
+            <ul style="margin-left: 20px;">
+                <li><strong>Transformer model:</strong> Highest AUROC (≥0.80)</li>
+                <li><strong>DCGRU:</strong> Comparable performance (AUROC around 0.70-0.75)</li>
+                <li><strong>SVM:</strong> Baseline performance (AUROC ~0.60-0.65)</li>
+            </ul>
+
+            <p>By triangulating results across models and datasets, we aim to validate the robustness of our approach and ensure consistent performance with minimal per-patient variability.</p>
+        </section>
+
+        <section id="team" class="section">
+            <h2>Team Contributions</h2>
+            <div class="team-section">
+                <div class="team-member">
+                    <div class="member-name">Anna Alexiou</div>
+                    <div class="member-contributions">Literature review, Data preprocessing, Methodology, Results and Discussion</div>
+                </div>
+
+                <div class="team-member">
+                    <div class="member-name">Agam Saraf</div>
+                    <div class="member-contributions">Team collaboration and project development</div>
+                </div>
+
+                <div class="team-member">
+                    <div class="member-name">Austin Tsang</div>
+                    <div class="member-contributions">Team collaboration and project development</div>
+                </div>
+
+                <div class="team-member">
+                    <div class="member-name">Zacharie Rodiere</div>
+                    <div class="member-contributions">Project initiator, proposed methods (transformer & GNNs), datasets, background readings, GitHub/GitLab management, Results & Discussion, Gantt chart</div>
+                </div>
+
+                <div class="team-member">
+                    <div class="member-name">Tyler Warner</div>
+                    <div class="member-contributions">Introduction/background, problem definition, methods, results & discussion, Gantt chart</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>References</h2>
+            <div class="references">
+                <div class="reference">
+                    <span class="reference-number">[1]</span> M.-C. Picot, M. Baldy-Moulinier, J.-P. Daurès, P. Dujols, and A. Crespel, "The prevalence of epilepsy and pharmacoresistant epilepsy in adults: A population-based study in a Western European country," Epilepsia, vol. 49, no. 7, pp. 1230–1238, 2008, doi: 10.1111/j.1528-1167.2008.01579.x.
+                </div>
+
+                <div class="reference">
+                    <span class="reference-number">[2]</span> J. de Tisi, G. S. Bell, J. L. Peacock, A. W. McEvoy, W. F. J. Harkness, J. W. Sander, and J. S. Duncan, "The long-term outcome of adult epilepsy surgery, patterns of seizure remission, and relapse: a cohort study," The Lancet, vol. 378, no. 9800, pp. 1388–1395, 2011, doi: 10.1016/S0140-6736(11)60890-8.
+                </div>
+
+                <div class="reference">
+                    <span class="reference-number">[3]</span> F. Bartolomei, S. Lagarde, F. Wendling, A. McGonigal, V. Jirsa, M. Guye, and C. Bénar, "Defining epileptogenic networks: Contribution of SEEG and signal analysis," Epilepsia, vol. 58, no. 7, pp. 1131–1147, Jul. 2017, doi: 10.1111/epi.13791.
+                </div>
+
+                <div class="reference">
+                    <span class="reference-number">[4]</span> M. A. G. Matarrese, A. Loppini, L. Fabbri, E. Tamilia, M. S. Perry, J. R. Madsen, J. Bolton, S. S. D. Stone, P. L. Pearl, S. Filippi, and C. Papadelis, "Spike propagation mapping reveals effective connectivity and predicts surgical outcome in epilepsy," Brain, vol. 146, no. 9, pp. 3898–3912, Sep. 2023, doi: 10.1093/brain/awad118.
+                </div>
+
+                <div class="reference">
+                    <span class="reference-number">[5]</span> S. Tang, J. A. Dunnmon, K. Saab, X. Zhang, Q. Huang, F. Dubost, D. L. Rubin, and C. Lee-Messer, "Self-Supervised Graph Neural Networks for Improved Electroencephalographic Seizure Analysis," arXiv preprint arXiv:2104.08336, 2021.
+                </div>
+            </div>
+        </section>
+    </main>
 </body>
 </html>

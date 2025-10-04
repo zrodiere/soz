@@ -388,8 +388,18 @@
                 </div>
 
                 <div class="method-card">
-                    <div class="method-title">Diffusion Convolutional Gated Recurrent Unit (DCGRU)</div>
-                    <p>Models the graph structure of sEEG electrodes, trained in a self-supervised manner to predict the Discrete Fourier Transform of signals.</p>
+                    <div class="method-title">Multi-Feature Deep Learning Model</div>
+                    <p>Reproduction of a recent deep learning approach that utilizes multiple feature types and claims to achieve strong performance on seizure onset zone detection. We aim to reproduce and validate this methodology on our multi-center datasets.</p>
+                    <div style="margin-top: 15px; text-align: center;">
+                        <a href="img/beijing_model.gif" target="_blank" style="display: inline-block; transition: all 0.3s ease;">
+                            <img src="img/beijing_model.gif" alt="Multi-Feature Model Architecture" style="max-width: 100%; height: auto; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s ease; cursor: pointer;">
+                        </a>
+                    </div>
+                </div>
+
+                <div class="method-card">
+                    <div class="method-title">Diffusion Convolutional Gated Recurrent Unit (DCGRU) - Self-Supervised Exploration</div>
+                    <p>Self-supervised exploration using DCGRU to model the graph structure of sEEG electrodes. This approach learns signal representations that may enable anomaly detection on learned features if we develop a robust model of normal signal patterns.</p>
                     <div style="margin-top: 15px; text-align: center;">
                         <a href="img/dcgru.png" target="_blank" style="display: inline-block; transition: all 0.3s ease;">
                             <img src="img/dcgru.png" alt="DCGRU Model Architecture" style="max-width: 100%; height: auto; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s ease; cursor: pointer;">
@@ -433,7 +443,8 @@
             <h3>Expected Performance</h3>
             <ul style="margin-left: 20px;">
                 <li><strong>Transformer model:</strong> Highest AUROC (≥0.80)</li>
-                <li><strong>DCGRU:</strong> Comparable performance (AUROC around 0.70-0.75)</li>
+                <li><strong>Multi-Feature Model:</strong> Reproduction of published results with validation on our datasets</li>
+                <li><strong>DCGRU (Self-supervised):</strong> Exploratory approach for anomaly detection on learned features</li>
                 <li><strong>SVM:</strong> Baseline performance (AUROC ~0.60-0.65)</li>
             </ul>
 
@@ -472,7 +483,7 @@
 
         <section id="gantt" class="section">
             <h2>Project Timeline - Gantt Chart</h2>
-            <p>Our comprehensive project timeline showing the planned phases, milestones, and team responsibilities throughout the semester.</p>
+            <p>Our project timeline showing the planned phases, milestones, and team responsibilities throughout the semester.</p>
             
             <div style="margin: 25px 0; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
                 <iframe src="project-gantt-table.html" 
@@ -512,6 +523,10 @@
 
                 <div class="reference">
                     <span class="reference-number">[5]</span> S. Tang, J. A. Dunnmon, K. Saab, X. Zhang, Q. Huang, F. Dubost, D. L. Rubin, and C. Lee-Messer, "Self-Supervised Graph Neural Networks for Improved Electroencephalographic Seizure Analysis," arXiv preprint arXiv:2104.08336, 2021.
+                </div>
+
+                <div class="reference">
+                    <span class="reference-number">[6]</span> Multi-Feature Deep Learning Approach, "Advanced Methodology for Seizure Onset Zone Detection," <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9774098/pdf/bioengineering-09-00769.pdf" target="_blank" style="color: #3498db;">PMC9774098</a>, Bioengineering, 2022.
                 </div>
             </div>
         </section>

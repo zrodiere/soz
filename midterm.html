@@ -226,9 +226,10 @@
         projection head: passes the spatial encodings through an MLP to get the output logits <br>
       </p>
       <p>
-        The Transformer architecture takes a 4d input with the following dimensions: Batch Size*Sequence Length* Num Channels*Num_Clips.
-        Since the number  of channels varies, we assume a max channel size and implement padding to ensure dimensions are consistent. So
+        The Transformer architecture takes a 4d input with the following dimensions: Batch Size*Sequence Length*Num Channels*Num_Clips.
+        Since the number of channels varies, we assume a max channel size and implement padding to ensure dimensions are consistent. So
         that the model knows what data is real and what is padding, a padding mask is generated and passed to the model along with the data.
+        The padding mask is passed to each block so that they only perform computations for real data.
       </p>
 
       <h3>Input Tokenization V1</h3>

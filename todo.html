@@ -1,0 +1,44 @@
+<body>
+    <h3>Per-Dataset Performance</h3>
+    <table>
+    <thead>
+        <tr><th>Dataset</th><th>Patients (Test)</th><th>AUROC</th><th>AUPRC</th><th>Recall (SOZ)</th><th>Precision (SOZ)</th><th>F1 (SOZ)</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>HUP</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>EIIMD</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    </tbody>
+    </table>
+
+    <h3>Cross-Center Generalization</h3>
+    <table>
+    <thead>
+        <tr><th>Train → Test</th><th>AUROC</th><th>AUPRC</th><th>Recall (SOZ)</th><th>Precision (SOZ)</th><th>F1 (SOZ)</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>HUP → EIIMD</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>EIIMD → HUP</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    </tbody>
+    </table>
+
+    <h3>Baselines</h3>
+    <table>
+    <thead>
+        <tr><th>Method</th><th>Features</th><th>AUROC</th><th>AUPRC</th><th>F1 (SOZ)</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>SVM</td><td>WPT + HFO + spikes</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Multi-Feature DL</td><td>WPT + HFO + PAC + connectivity</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Transformer (ours)</td><td>Db2 WPT (L=5), contrastive pre-training</td><td>—</td><td>—</td><td>—</td></tr>
+    </tbody>
+    </table>
+
+    <h3>Ablation Studies</h3>
+    <ul style="margin-left:20px;">
+    <li><strong>Wavelet basis:</strong> Db2 vs. Db4 vs. Symlets.</li>
+    <li><strong>Levels:</strong> L = 3/4/5.</li>
+    <li><strong>Pre-training:</strong> With vs. without supervised contrastive stage.</li>
+    <li><strong>Token size:</strong> 1024 vs. 2048.</li>
+    <li><strong>Calibration:</strong> With/without temperature scaling.</li>
+    </ul>
+</body>

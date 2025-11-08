@@ -175,9 +175,11 @@
         A single-level Db2 DWT is implemented with <code>torch.nn.functional.conv1d</code> using analytical Db2
         low-/high-pass filters. A recursive <code>_wpt_recursive</code> function performs full packet decomposition
         on both branches up to level <code>L = 5</code>, yielding <code>2^L</code> leaf sub-bands per channel.
-        Leaf outputs are concatenated to form the final WPT feature map.
-      </p>
+        Leaf outputs are concatenated to form the final WPT feature map. 
+        
 
+        
+      
       <figure>
         <img src="img/seeg.drawio.png" alt="Preprocessing architecture pipeline"
              style="max-width: 100%; height: auto; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
@@ -213,12 +215,33 @@
         patients with varying channel counts and layouts. The model classifies each channel within a <strong>35 s</strong>
         window as SOZ vs. non-SOZ.
       </p>
+      <p>
+        The model architecture consists of 5 main blocks: <br>
+        tokenizer: passes each sample through WPT and an MLP to produce "tokens" <br>
+        temporal encoder: takes the temporal tokens <br>
+        for each channel and passes them through a transformer encoder layer <br>
+        spatial preencoder: concatenates the temporal encodings and passes them through an MLP for a
+        lower_dimensional embedding for each channel <br>
+        spatial encoder: passes the channel embeddings through a transformer encoder layer <br>
+        projection head: passes the spatial encodings through an MLP to get the output logits <br>
+      </p>
+      <p>
+        The Transformer architecture takes a 4d input with the following dimensions: Batch Size*Sequence Length* Num Channels*Num_Clips.
+        Since the number  of channels varies, we assume a max channel size and implement padding to ensure dimensions are consistent. So
+        that the model knows what data is real and what is padding, a padding mask is generated and passed to the model along with the data.
+      </p>
 
-      <h3>Input Tokenization</h3>
+      <h3>Input Tokenization V1</h3>
       <ul style="margin-left:20px;">
         <li>For each channel, compute a <strong>Db2 WPT</strong> at five levels (as above).</li>
         <li>Flatten the WPT output and project to a <strong>2048-dimensional token</strong> per channel.</li>
         <li>No positional encodings are used, encouraging the model to learn inter-channel relations from data.</li>
+      </ul>
+
+      <h3>Input Tokenization V2</h3>
+      <ul style="margin-left:20px;">
+        <li>For each sample, compute a <strong>Db2 WPT</strong> at level 1 and pass the WPT features through an MLP.</li>
+        <li>Positial encodings will be added in the future to help the model learn temporal relationships.</li>
       </ul>
 
       <h3>Training Strategy</h3>

@@ -1,26 +1,314 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Midterm Report | ML4SOZ</title>
-    <link rel="icon" href="img/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Midterm Report | ML4SOZ</title>
+  <link rel="icon" href="img/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      line-height: 1.6; color: #333; background-color: #fff;
+      max-width: 1200px; margin: 0 auto; padding: 40px 20px;
+    }
+    .main-banner { margin-bottom: 20px; }
+    .banner-nav { display:flex; gap:10px; justify-content:center; margin-bottom:10px; }
+    .banner-nav .tab {
+      text-decoration:none; color:#34495e; padding:10px 20px; border:1px solid #e0e0e0; transition:all .3s ease;
+    }
+    .banner-nav .tab:hover { background-color:#34495e; color:#fff; }
+    .banner-nav .active { background-color:#34495e; color:#fff; }
+
+    .header {
+      text-align: center; margin-bottom: 40px;
+      border-bottom: 1px solid #e0e0e0; padding-bottom: 30px;
+    }
+    h1 { font-size: 2.5rem; font-weight: 300; margin-bottom: 20px; color: #2c3e50; }
+    .subtitle { font-size: 1.2rem; color: #7f8c8d; margin-bottom: 20px; }
+
+    .nav { display:flex; justify-content:center; margin-bottom: 40px; flex-wrap:wrap; }
+    .nav a {
+      text-decoration:none; color:#34495e; padding:10px 20px; margin:0 10px;
+      border:1px solid #e0e0e0; transition:all .3s ease;
+    }
+    .nav a:hover { background-color:#34495e; color:#fff; }
+
+    .section { margin-bottom: 35px; padding: 25px 0; }
+    h2 {
+      font-size: 1.8rem; font-weight: 400; margin-bottom: 20px; color:#2c3e50;
+      border-left: 4px solid #3498db; padding-left: 20px;
+    }
+    h3 { font-size:1.3rem; font-weight:400; margin: 20px 0 12px; color:#34495e; }
+    p { margin-bottom: 20px; text-align: justify; }
+
+    .datasets { background:#f8f9fa; padding:25px; border-radius:5px; margin:20px 0; }
+    .dataset-item { margin-bottom:20px; padding-bottom:15px; border-bottom:1px solid #e0e0e0; }
+    .dataset-item:last-child { border-bottom:none; margin-bottom:0; }
+    .dataset-title { font-weight:600; color:#2c3e50; margin-bottom:8px; }
+    .dataset-link { color:#3498db; text-decoration:none; font-size:.9rem; }
+    .dataset-link:hover { text-decoration:underline; }
+
+    .methods-grid {
+      display:grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
+      gap:25px; margin:25px 0;
+    }
+    .method-card {
+      background:#f8f9fa; padding:25px; border-radius:5px; border-left:4px solid #3498db;
+    }
+    .method-title { font-weight:600; color:#2c3e50; margin-bottom:10px; }
+    figure { text-align:center; margin: 16px 0 8px; }
+    figcaption { font-size:.9rem; color:#7f8c8d; margin-top:6px; }
+
+    .metrics {
+      display:flex; justify-content:space-around; flex-wrap:wrap; margin: 20px 0 10px;
+    }
+    .metric {
+      text-align:center; padding:20px; background:#f8f9fa; border-radius:5px; margin:10px; min-width:160px;
+      border-left:4px solid #3498db;
+    }
+    .metric-value { font-size:1.5rem; font-weight:600; color:#3498db; }
+    .metric-label { font-size:.9rem; color:#7f8c8d; margin-top:5px; }
+
+    table { width:100%; border-collapse: collapse; margin: 16px 0; }
+    th, td { border:1px solid #e0e0e0; padding:10px; text-align:center; }
+    th { background:#f8f9fa; font-weight:600; color:#2c3e50; }
+
+    @media (max-width:768px) {
+      body { padding: 20px 15px; }
+      h1 { font-size: 2rem; }
+      .nav { flex-direction:column; align-items:center; }
+      .nav a { margin:5px 0; width:200px; text-align:center; }
+      .methods-grid { grid-template-columns:1fr; }
+      .metrics { flex-direction:column; align-items:center; }
+    }
+  </style>
 </head>
 <body>
-    <header class="main-banner">
-        <nav class="banner-nav">
-            <a href="index.html" class="tab">Proposal</a>
-            <a href="midterm.html" class="tab active">Midterm</a>
-            <a href="final.html" class="tab">Final</a>
-        </nav>
-    </header>
+  <header class="main-banner">
+    <nav class="banner-nav">
+      <a href="index.html" class="tab">Proposal</a>
+      <a href="midterm.html" class="tab active">Midterm</a>
+      <a href="final.html" class="tab">Final</a>
+    </nav>
+  </header>
 
-    <main style="max-width: 900px; margin: 60px auto;">
-        <h1 style="text-align:center; font-weight:300; margin-bottom:20px;">Midterm Report</h1>
-        <p style="text-align:center; color:#7f8c8d;">Content coming soon.</p>
-        <p>anna test</p>
-    </main>
-    
+  <header class="header">
+    <h1>Midterm Report</h1>
+    <div class="subtitle">Machine Learning for Seizure Onset Zone (SOZ) Detection from sEEG</div>
+  </header>
+
+  <nav class="nav">
+    <a href="#literature">Literature Review</a>
+    <a href="#datasets">Datasets</a>
+    <a href="#problem">Problem</a>
+    <a href="#methods">Methods</a>
+    <a href="#model">Model</a>
+    <a href="#results">Results</a>
+  </nav>
+
+    <main>
+    <!-- ===== Literature ===== -->
+    <section id="literature" class="section">
+      <h2>Literature Review</h2>
+      <p>Epilepsy affects over 50 million people worldwide, and about 30% of patients suffer from drug-resistant epilepsy, for whom surgery is often the only curative option. The success of surgical intervention depends critically on the accurate identification of the epileptogenic zone (EZ), specifically the Seizure Onset Zone (SOZ), the region where seizures originate.</p>
+      <p>Stereo-electroencephalography (sEEG), which involves intracranial recordings from depth electrodes, has become a gold standard for delineating the SOZ due to its ability to capture high-resolution spatiotemporal activity.</p>
+
+      <h3>Key Biomarkers for SOZ Detection</h3>
+      <ul style="margin-left:20px; margin-bottom:20px;">
+        <li><strong>High Frequency Oscillations (HFOs):</strong> 80–500 Hz signals considered reliable markers</li>
+        <li><strong>Interictal Spikes:</strong> Interictal epileptiform discharges remain standard clinical markers</li>
+        <li><strong>Phase-Amplitude Coupling (PAC):</strong> Captures cross-frequency interactions</li>
+        <li><strong>Connectivity:</strong> Functional connectivity adds valuable information for SOZ localization</li>
+      </ul>
+
+      <p>Traditional approaches rely heavily on expert visual review, which is time-consuming, subjective, and prone to inter-rater variability. Machine learning methods including CNNs, RNNs, GNNs, and Transformers have shown promise in automating this process.</p>
+    </section>
+
+    <!-- ===== Datasets ===== -->
+    <section id="datasets" class="section">
+      <h2>Dataset Description</h2>
+      <p>We employ multi-center datasets to ensure variability in acquisition protocols, electrode configurations, and patient demographics, enabling assessment of cross-center generalization.</p>
+
+      <div class="datasets">
+        <div class="dataset-item">
+          <div class="dataset-title">HUP iEEG Dataset</div>
+          <p>De-identified patient data (n=58) containing electrophysiologic data for interictal and ictal periods from the Hospital of the University of Pennsylvania.</p>
+          <a href="https://nemar.org/dataexplorer/detail?dataset_id=ds004100" class="dataset-link">View Dataset</a>
+        </div>
+
+        <div class="dataset-item">
+          <div class="dataset-title">Epilepsy iEEG Interictal Multicenter Dataset</div>
+          <p>De-identified patient data (n=39) with sleep/wake annotations from multiple centers including NIH, Johns Hopkins, and University of Miami.</p>
+          <a href="https://nemar.org/dataexplorer/detail?dataset_id=ds003876" class="dataset-link">View Dataset</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Problem ===== -->
+    <section id="problem" class="section">
+      <h2>Problem Definition and Motivation</h2>
+      <p>For patients with drug-resistant focal epilepsy, surgical resection of the SOZ can be curative. However, the main clinical challenge lies in accurately identifying the SOZ from sEEG recordings. Mislocalization leads to failed surgeries and persistent seizures.</p>
+      <p>Current manual approaches are inefficient and limited by subjective interpretation. Our motivation is to develop machine learning models that can automatically detect the SOZ with high accuracy, robustness across datasets, and interpretability aligned with known biomarkers.</p>
+      <p>The project's impact extends beyond accuracy: automating SOZ detection can reduce diagnostic time, improve consistency, and potentially expand surgical candidacy by making evaluation more scalable.</p>
+    </section>
+
+    <!-- ===== Methods ===== -->
+    <section id="methods" class="section">
+      <h2>Methods</h2>
+      <p>This section outlines the preprocessing of sEEG signals and the model design for automatic SOZ detection.</p>
+
+      <h3>Preprocessing</h3>
+      <p>
+        The sEEG signals at each electrode are processed by a
+        <strong>Daubechies-2 (Db2) Wavelet Packet Transform (WPT)</strong>.
+        We use <strong>five levels</strong> of decomposition and this provides localized time–frequency features,
+        useful for detecting spikes, ripples, and HFOs. The compact support of the Db2 wavelet allows sharp temporal
+        resolution for transient spikes (i.e., sudden high-amplitude discharges), while its regularity suppresses smoother
+        background activity. This granularity disentangles overlapping spectral components, allowing downstream models
+        to identify <em>ripples</em> as sustained energy in specific sub-bands, and <em>spikes</em> as transient bursts in adjacent bands.
+      </p>
+
+      <h4>Implementation</h4>
+      <p>
+        A single-level Db2 DWT is implemented with <code>torch.nn.functional.conv1d</code> using analytical Db2
+        low-/high-pass filters. A recursive <code>_wpt_recursive</code> function performs full packet decomposition
+        on both branches up to level <code>L = 5</code>, yielding <code>2^L</code> leaf sub-bands per channel.
+        Leaf outputs are concatenated to form the final WPT feature map.
+      </p>
+
+      <figure>
+        <img src="img/seeg.drawio.png" alt="Preprocessing architecture pipeline"
+             style="max-width: 100%; height: auto; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <figcaption>Figure 1: Preprocessing pipeline for WPT-based feature extraction (Db2, 5 levels).</figcaption>
+      </figure>
+
+      <div class="methods-grid">
+        <div class="method-card">
+          <div class="method-title">Filtering</div>
+          <p>Construct Db2 low/high filters from closed-form coefficients.</p>
+        </div>
+        <div class="method-card">
+          <div class="method-title">Single-Level Decomposition</div>
+          <p>Convolve and downsample by two to obtain approximation and detail coefficients.</p>
+        </div>
+        <div class="method-card">
+          <div class="method-title">Recursive Expansion</div>
+          <p>Apply packet decomposition on both branches at each level (L = 5).</p>
+        </div>
+        <div class="method-card">
+          <div class="method-title">Feature Concatenation</div>
+          <p>Concatenate all <code>2^5</code> leaves into a compact per-channel WPT representation.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Model ===== -->
+    <section id="model" class="section">
+      <h2>Model: Transformer-Based SOZ Detection with Contrastive Pre-Training</h2>
+      <h3>Design</h3>
+      <p>
+        We use a Transformer encoder that treats sEEG channels as an unordered set, enabling generalization across
+        patients with varying channel counts and layouts. The model classifies each channel within a <strong>35 s</strong>
+        window as SOZ vs. non-SOZ.
+      </p>
+
+      <h3>Input Tokenization</h3>
+      <ul style="margin-left:20px;">
+        <li>For each channel, compute a <strong>Db2 WPT</strong> at five levels (as above).</li>
+        <li>Flatten the WPT output and project to a <strong>2048-dimensional token</strong> per channel.</li>
+        <li>No positional encodings are used, encouraging the model to learn inter-channel relations from data.</li>
+      </ul>
+
+      <h3>Training Strategy</h3>
+      <div class="methods-grid">
+        <div class="method-card">
+          <div class="method-title">Stage 1 — Contrastive Pre-Training</div>
+          <p>Per-channel embeddings are fed to a projection head and trained with supervised contrastive loss with focal class balancing.</p>
+        </div>
+        <div class="method-card">
+          <div class="method-title">Stage 2 — Classification Fine-Tuning</div>
+          <p>Remove the projection head; add a linear + sigmoid classifier and optimize with focal class-balanced BCE.</p>
+        </div>
+      </div>
+
+      <h3>Outputs & Interpretation</h3>
+      <ul style="margin-left:20px;">
+        <li>Per-channel SOZ probability for each 35-second window.</li>
+        <li>Attention maps provide interpretable, sample-specific connectivity patterns.</li>
+      </ul>
+    </section>
+
+    <!-- ===== Results & Evaluation (without Error Analysis) ===== -->
+    <section id="results" class="section">
+      <h2>Results and Evaluation</h2>
+      <p>
+        This section will report quantitative performance on held-out patients and cross-center generalization.
+        Once results are available, populate the summary cards and tables below. Suggested protocol and placeholders
+        are provided for consistency and reproducibility.
+      </p>
+
+      <h3>Evaluation Protocol</h3>
+      <ul style="margin-left:20px;">
+        <li><strong>Unit of analysis:</strong> Channel-wise binary classification (SOZ vs. non-SOZ).</li>
+        <li><strong>Windows:</strong> 35 s non-overlapping (or specify overlap if used).</li>
+        <li><strong>Splits:</strong> Patient-level splits to prevent leakage; report cross-dataset transfer (train on one, test on another).</li>
+        <li><strong>Metrics:</strong> AUROC, AUPRC, Recall (SOZ), Precision (SOZ), F1 (SOZ), and Calibration (Brier score or ECE).</li>
+        <li><strong>Uncertainty:</strong> 95% CIs via patient-level bootstrap.</li>
+      </ul>
+
+      <h3>Headline Metrics</h3>
+      <div class="metrics">
+        <div class="metric"><div class="metric-value">0.00</div><div class="metric-label">AUROC</div></div>
+        <div class="metric"><div class="metric-value">0.00</div><div class="metric-label">AUPRC</div></div>
+        <div class="metric"><div class="metric-value">0.00</div><div class="metric-label">Recall (SOZ)</div></div>
+        <div class="metric"><div class="metric-value">0.00</div><div class="metric-label">F1 (SOZ)</div></div>
+      </div>
+
+      <h3>Per-Dataset Performance</h3>
+      <table>
+        <thead>
+          <tr><th>Dataset</th><th>Patients (Test)</th><th>AUROC</th><th>AUPRC</th><th>Recall (SOZ)</th><th>Precision (SOZ)</th><th>F1 (SOZ)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>HUP</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>EIIMD</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Cross-Center Generalization</h3>
+      <table>
+        <thead>
+          <tr><th>Train → Test</th><th>AUROC</th><th>AUPRC</th><th>Recall (SOZ)</th><th>Precision (SOZ)</th><th>F1 (SOZ)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>HUP → EIIMD</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>EIIMD → HUP</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Baselines</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Features</th><th>AUROC</th><th>AUPRC</th><th>F1 (SOZ)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>SVM</td><td>WPT + HFO + spikes</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>Multi-Feature DL</td><td>WPT + HFO + PAC + connectivity</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>Transformer (ours)</td><td>Db2 WPT (L=5), contrastive pre-training</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Ablation Studies</h3>
+      <ul style="margin-left:20px;">
+        <li><strong>Wavelet basis:</strong> Db2 vs. Db4 vs. Symlets.</li>
+        <li><strong>Levels:</strong> L = 3/4/5.</li>
+        <li><strong>Pre-training:</strong> With vs. without supervised contrastive stage.</li>
+        <li><strong>Token size:</strong> 1024 vs. 2048.</li>
+        <li><strong>Calibration:</strong> With/without temperature scaling.</li>
+      </ul>
+    </section>
+  </main>
 </body>
 </html>

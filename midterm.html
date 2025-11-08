@@ -83,6 +83,20 @@
       .methods-grid { grid-template-columns:1fr; }
       .metrics { flex-direction:column; align-items:center; }
     }
+
+    .results-roc-row {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+
+    .results-roc-row figure {
+      flex: 1;
+      min-width: 250px;     
+      max-width: 350px;
+    }
   </style>
 </head>
 <body>
@@ -212,8 +226,8 @@
       <h3>Design</h3>
       <p>
         We use a Transformer encoder that treats sEEG channels as an unordered set, enabling generalization across
-        patients with varying channel counts and layouts. The model classifies each channel within a <strong>35 s</strong>
-        window as SOZ vs. non-SOZ.
+        patients with varying channel counts and layouts. The model classifies each channel within a <strong>10 s</strong>
+        window from a sequence of 10 clips as SOZ vs. non-SOZ.
       </p>
       <p>
         The model architecture consists of 5 main blocks: <br>
@@ -285,12 +299,33 @@
         <li><strong>Uncertainty:</strong> 95% CIs via patient-level bootstrap.</li>
       </ul>
 
+      <p>
+        Our current best-performing model achieves a validation AUROC of approximately 0.70 at epoch 10. When evaluated on the held-out test set using the checkpoint from this best epoch, performance is reduced to ~0.63 AUROC, which indicates moderate generalization. Notably, the validation loss begins to increase after the early training epochs, while the validation ROC continues to improve. This is expected behavior: the loss penalizes the model for being confidently wrong, whereas the ROC measures only how well the model separates SOZ vs. non-SOZ channels. As training progresses, the model becomes more confident in its predictions, which increases loss when errors occur, even though the underlying class separation improves. In other words, the model’s probability calibration overfits before its ability to rank SOZ vs. non-SOZ channels does. Since ROC directly reflects separation ability — the priority in our task — the improving validation ROC is the more meaningful indicator of progress.
+      </p>
+
+      <div class="results-roc-row">
+        <figure>
+          <img src="img/roc_epoch_001.png" style="max-width:100%; border-radius:6px;">
+          <figcaption>Validation ROC at Epoch 1 (AUC ≈ 0.54).</figcaption>
+        </figure>
+
+        <figure>
+          <img src="img/roc_epoch_010.png" style="max-width:100%; border-radius:6px;">
+          <figcaption>Validation ROC at best-performing epoch (AUC ≈ 0.70).</figcaption>
+        </figure>
+
+        <figure>
+          <img src="img/roc_FINAL_TEST.png" style="max-width:100%; border-radius:6px;">
+          <figcaption>Test ROC using selected model checkpoint (AUC ≈ 0.63).</figcaption>
+        </figure>
+      </div>
+
       <h3>Headline Metrics</h3>
       <div class="metrics">
-        <div class="metric"><div class="metric-value">0.00</div><div class="metric-label">AUROC</div></div>
-        <div class="metric"><div class="metric-value">0.00</div><div class="metric-label">AUPRC</div></div>
-        <div class="metric"><div class="metric-value">0.00</div><div class="metric-label">Recall (SOZ)</div></div>
-        <div class="metric"><div class="metric-value">0.00</div><div class="metric-label">F1 (SOZ)</div></div>
+        <div class="metric"><div class="metric-value">0.6259</div><div class="metric-label">AUROC</div></div>
+        <div class="metric"><div class="metric-value">0.1681</div><div class="metric-label">AUPRC</div></div>
+        <div class="metric"><div class="metric-value">0.6904</div><div class="metric-label">Recall (SOZ)</div></div>
+        <div class="metric"><div class="metric-value">0.2579</div><div class="metric-label">F1 (SOZ)</div></div>
       </div>
 
       <h3>Per-Dataset Performance</h3>

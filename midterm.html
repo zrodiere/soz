@@ -229,17 +229,18 @@
         The Transformer architecture takes a 4d input with the following dimensions: Batch Size*Sequence Length*Num Channels*Num_Clips.
         Since the number of channels varies, we assume a max channel size and implement padding to ensure dimensions are consistent. So
         that the model knows what data is real and what is padding, a padding mask is generated and passed to the model along with the data.
-        The padding mask is passed to each block so that they only perform computations for real data.
+        The padding mask is passed to each block so that they only perform computations for real data. The recording is also variable. 
+        However, instead of padding, we split the recordings into equal length sequences of 10 clips that are 10 seconds each. Any data that remains is discarded.
       </p>
-
+      <!--
       <h3>Input Tokenization V1</h3>
       <ul style="margin-left:20px;">
         <li>For each channel, compute a <strong>Db2 WPT</strong> at five levels (as above).</li>
         <li>Flatten the WPT output and project to a <strong>2048-dimensional token</strong> per channel.</li>
         <li>No positional encodings are used, encouraging the model to learn inter-channel relations from data.</li>
       </ul>
-
-      <h3>Input Tokenization V2</h3>
+      -->
+      <h3>Input Tokenization</h3>
       <ul style="margin-left:20px;">
         <li>For each sample, compute a <strong>Db2 WPT</strong> and pass the WPT features through an MLP.</li>
         <li>Positial encodings will be added in the future to help the model learn temporal relationships.</li>
@@ -247,19 +248,21 @@
 
       <h3>Training Strategy</h3>
       <div class="methods-grid">
+        <!--
         <div class="method-card">
           <div class="method-title">Stage 1 — Contrastive Pre-Training</div>
           <p>Per-channel embeddings are fed to a projection head and trained with supervised contrastive loss with focal class balancing.</p>
         </div>
+      -->
         <div class="method-card">
-          <div class="method-title">Stage 2 — Classification Fine-Tuning</div>
+          <div class="method-title">Classification Fine-Tuning</div>
           <p>Remove the projection head; add a linear + sigmoid classifier and optimize with focal class-balanced BCE.</p>
         </div>
       </div>
 
       <h3>Outputs & Interpretation</h3>
       <ul style="margin-left:20px;">
-        <li>Per-channel SOZ probability for each 35-second window.</li>
+        <li>Per-channel SOZ probability for each 10-second window.</li>
         <li>Attention maps provide interpretable, sample-specific connectivity patterns.</li>
       </ul>
     </section>

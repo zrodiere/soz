@@ -18,7 +18,7 @@
 
     <main style="max-width: 900px; margin: 60px auto;">
         <h1>Intro</h1>
-        <p>Drug-resistant epilepsy affects millions worldwide, and one of the only ways to heal patients is neurosurgical resection of the epileptogenic zone. Detecting the seizure onset is a long and time consuming process for many neuroclinians and is subject to inter-observer variability. Helping them pinpoint the SOZ automatically from SEEG signals - which they are trained to look at manually in a time-consuming observation process - would not only save them time but - if the models are accurate enough - could be better than a human annotator, potentially improving brain surgery outcomes. Our efforts go into that direction. There are other less invasive imaging techniques that are used to pinpoint the SOZ (MRIs, PET, CT scans and MEG), but the most invasive of them all, SEEG, remains the gold standard.</p>
+        <p>Drug-resistant epilepsy affects millions worldwide, and one of the only ways to heal patients is neurosurgical resection of the epileptogenic zone. Detecting the seizure onset zone, which is one of the main indicators of the epileptogenic zone, together with potential physical lesions seen through an MRI scan, is a time consuming process for many neuroclinicians and is subject to inter-observer variability. Helping them pinpoint the SOZ automatically from SEEG signals - which they are trained to look at manually - would not only save them time but - if the models are accurate enough - could be better than a human annotator, potentially improving brain surgery outcomes. Our efforts go into that direction. There are other less invasive imaging techniques that are used to pinpoint the SOZ (MRIs, PET, CT scans and MEG), but the most invasive of them all, SEEG, remains the gold standard.</p>
         <h1>Two-stage transformer encoder - <em>SOZFormer</em></h1>
         <p>
             We developed and trained a two-stage transformer encoder for SOZ detection. The first, temporal stage uncovers relationships between 5 second clips in a sequence of size <code>S=25</code> through multi-head attention.<br>
@@ -110,8 +110,8 @@
     <table class="tg"><thead>
     <tr>
     <th>Metric</th>
-    <th>First fold Mean</th>
-    <th>First fold Std</th>
+    <th>First fold Test Set Mean</th>
+    <th>First fold Test Set Std</th>
     </tr></thead>
     <tbody>
     <tr>
@@ -180,12 +180,60 @@
         <li>Careful hyperparamter tuning</li>
         <li>Implement positional encodings for the temporal stage, as that would probably meaningfully impact training performance. Right now the model sees the S=25 tokenified clips as a disordered set, although they are ordered in time.</li>
     </ul>
+
+
     <h1>Diffusion Convolutional Recurrent Neural Network (DCGRU)</h1>
-    <p>This model relies on graph diffusion on a fixed connectivity graph between the different channels (unlike the variable attention mechanisms inside the transformer), inside a modified Gated Recurrent Unit RNN unit. Chaining these units allows us to build a recurrent neural network, used in:</p>
+    <h2>Rough model presentation</h2>
+    <p>This model relies on graph diffusion on a fixed connectivity graph (either undirected or directed connectivity)                              between the different channels (unlike the variable attention mechanisms inside the transformer), inside a modified Gated Recurrent RNN unit. Chaining these units allows us to build a recurrent neural network, used in:</p>
     <ul>
-        <li>A pretraining task that consists in predicting the next sequence DFT (Discrete Fourrier Transform)</li>
-        <li>A finetuning task that we modified from the orginal paper</li>
+        <li>A <strong>self-supervised</strong> pretraining task that consists in predicting the next sequence DFTs (Discrete Fourrier Transform)</li>
+        <li>A finetuning task that we modified from <a href="https://arxiv.org/pdf/2104.08336">the orginal paper</a> to do SOZ detection instead of seizure event detection</li>
     </ul>
+    <p>Here is what the unrolling process looks like for 5 clips per sequence in a 3 layer DCRNN</p>
+    <img src="img/unrolled_5_dcgru.svg" alt="Unrolled Multi-layer DCGRU" class="center">
+    <p>Or for a simiplied implementation (ours) with just one layer</p>
+    <img src="img/dcgru_arch_agam.png" alt="One layer 12 clip DCGRU" class="center">
+    <p>This is the original figure from the paper describing the model, for a simpler downstream task of seizure detection, instead of spatial seizure onset zone detection</p>
+    <img src="img/dcgru_orig.png" alt="Original architecture" class="center">
+    <p>Illustration of the diffusion convolution process inside each DCGRU cell. <a href="https://www.researchgate.net/figure/llustration-of-the-diffusion-convolution-process-with-K-diffusion-steps_fig1_359503966">Source</a></p>
+    <img src="img/diffcon.png">
+    <h2>Data</h2>
+    <p>Only HUP and EIIMD were used for that training run, and there was a single train/test/validation split across all patients, no CV (this is a TODO item, and must be done on the same sets as SOZFormer to provide a completely fair comparison, but this is work left for a future publication).</p>
+    <h2>Training dynamics</h2>
+    Here we observe the model improving over the training epochs, and it steadily improves until saturation.
+    <img src="img/train_dynamics_dcgru.png" alt="Training dynamics" class="center">
+    <h2>Results</h2>
+    <p>**Agam please explain your methodology in more detail here. You can also add secions if you see fit. Don't rerun experiments but be as throrough and honest as possible in describng what you've done.**</p>
+    <p>Train set? (Agam please confirm). </p>
+    <img src="img/conf_matrix_1_dcgru.png" alt="Confusion Matrix" class="confmat">
+    <p>Valid set? (Agam please confirm) What does this confusion matrix represent?</p>
+    <img src="img/conf_matrix_2_dcgru.png" alt="Confusion Matrix" class="confmat">
+    <p><strong>Best Validation ROC - Without self-supervised DFT prediction pretraining</strong></p>
+    <img src="img/val_roc_ep1_dcgru.png" alt="No-pretraining Val ROC" class="center">
+    <p><strong>Best Validation ROC - With pretraining</strong></p>
+    <img src="img/val_roc_ep8_dcgru.png" alt="Val ROC with pretraining" class="center">
+    <p><strong>Final test set ROC:</strong></p>
+    <img src="img/final_roc_dcgru.png" alt="Final Test set ROC" class="center">
+
+    <table class="tg"><thead>
+    <tr>
+    <th>Metric</th>
+    <th>Test set Mean</th>
+    </tr></thead>
+    <tbody>
+    <tr>
+        <td>AUC (channel-wise or patient-wise? Agam please clarify/Add a paragraph to explain what you did)</td>
+        <td>0.6381</td>
+    </tr>
+    <tr>
+        <td>Recall</td>
+        <td>0.5487</td>
+    </tr>
+    </tbody>
+    </table>
+
+    <h1>SVM Model</h1>
+    <p>For this model, we focused on using per-channel heuristic signs of the SOZ and then used an SVM to classify each channel independently, without relying on the potential connectivity network that exists between channels, unlike the two previous methods.</p>
     </main>
 </body>
 </html>

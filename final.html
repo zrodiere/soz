@@ -17,8 +17,99 @@
     </header>
 
     <main style="max-width: 900px; margin: 60px auto;">
-        <h1 style="text-align:center; font-weight:300; margin-bottom:20px;">Final Report</h1>
-        <p style="text-align:center; color:#7f8c8d;">Content coming soon.</p>
+        <h1>Two-stage transformer encoder - <em>SOZFormer</em></h1>
+        <p>
+            We developed and trained a two-stage transformer encoder for SOZ detection. The first, temporal stage uncovers relationships between 5 second clips in a sequence of size <code>S=25</code> through multi-head attention.<br>
+            The spatial encoder finds the relationships between the different channels, and a final classification head allows us to compute channel-wise SOZ probabilities. This approach puts our faith in a deep learning model to find the seizure onset zone directly, without relying on human known heuristics (like pre-computing very special features such as spikes and HFOs).<br>This is in line with the ideas of Richard Sutton and the <a href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html">Bitter Lesson</a>, an essay that explains that techniques that leverage computing end up winning when scaling data and compute, compared to basing our models on heuristics. We believe this is the right path for research in this area: even though expert neurologists debate different things to look for in the signal, a well crafted DL model can find complex SOZ-indicating patterns in the signal that are hard for humans to detect and investigate.
+        </p>
+        <img src="img/new_architecture.svg" alt="SOZFormer architecture" class="big_center">
+        <p>This model was trained using 2 H200 GPUs on the <code>coc-gpu</code> cluster. It is divided up in a few logical blocks:</p>
+        <ul>
+            <li><strong>Tokenizer</strong>: creates the tokens for the temporal stage using the Wavelet Packet Transform for time-frequency features + an MLP to reduce input feature size.</li>
+            <li><strong>Temporal encoder</strong>: transformer encoder using multi-head self attention on the time tokens for each given channel</li>
+            <li><strong>Temporal encodings summarizer</strong>: Summarizes the temporal output sequence for each channel into one representation (Concatenation + MLP)</li>
+            <li>Gather the summarized channel embeddings as an input sequence to the <strong>spatial encoder</strong></li>
+            <li>Individually apply an <strong>MLP classification head</strong> to each output channel representation to obtain output logits (non-normalized)</li>
+            <li>Apply a <strong>sigmoid</strong> to obtain SOZ scores.</li>
+        </ul>
+        <h2>A word on implementation</h2>
+        <p>Implementation done in Pytorch, trained on two GPUs using <code>DataParallel</code>. Detailed code can be found on our <a href="https://github.gatech.edu/zrodiere3/soz">Github</a>.</p>
+        <h2>Data Distribution</h2>
+        <p>For the final training run, we decided to use a private dataset from a French hospital (CHUL) with patients with large recording durations, in addition to HUP and EIIMD. Most of the clip sequences will come from CHUL, so we should expect better performance on that dataset. An upcoming parternship with the GT  <a href="https://siplab.gatech.edu/index.html">SIPLab</a> and Emory's neurology department wil give us access to many more patients, enabling us to improve generalization performance of this model.<br>EIIMD and HUP contain many more ictal (meaning seizure events) recordings than interictal recordings, unlike CHUL which contains many long interictal recordings. In order to make our model as general as possible, we use both, with patients from different centers. Also note that this SOZ detection problem suffers from an ~80% inter-labeler agreement rate (meaning different neurologists labeling the SOZ would agree on ~80% of SOZ-labeled channels)</p>
+        <img src="img/patient_duration_hist.svg" alt="Patient Duration Histogram" class="big_center">
+        <h2>Training card</h2>
+        <p>This summarizes the data parameters (batch size, temporal sequence length, individual clip duration, number of CV folds), model parameters (number of layers and hidden dimension sizes, dropout, number of attention heads), as well as the patient IDs included in each cross-validation fold, for the sake of reproducibility. Feel free to zoom in to see detailed information.<br>
+        The test folds taken together constitute a partition of patients, and for each fold the remaining patients are split randomly between train and validation (15% val, 85% train among the remaining 80%).
+        </p>
+        <img src="img/training_card.svg" alt="Transformer training card" class="big_center">
+        <h2>Transformer training results on one of the five folds</h2>
+        <p>We compare performance on the different datasets Receiver Operating Curves through training. We do 5-fold patient-wise cross-validation.<br>Unfortunately, when we decided to implement CV, our training run stopped at ~7.5 hours and finished training for the first fold and barely started the second fold, so we only present training for the first fold and the start of the second fold training. With more training time, we'd be able to get a full cross-validation performance. At least the code is implemented, but a more significant amount of time is necessary to do full 5-fold CV. This is one of the difficulties with using larger deep learning models like transformers.</p>
+        <div class="row">
+        <div class="column">
+        <img src="img/fold1_train_history.gif" alt="Fold 1 Train Set Gif" style="width:100%">
+        </div>
+        <div class="column">
+        <img src="img/fold1_val_history.gif" alt="Fold 1 Val Set Gif" style="width:100%">
+        </div>
+        <div class="column">
+        <img src="img/fold1_test_history.gif" alt="Fold 1 Test Set Gif" style="width:100%">
+        </div>
+        </div>
+
+        <div class="row">
+        <div class="column">
+        <img src="img/fold1_epoch001_train_roc.png" alt="Fold 2 Train Set Epoch 1" style="width:100%">
+        </div>
+        <div class="column">
+        <img src="img/fold1_epoch001_val_roc.png" alt="Fold 2 Val Set Epoch 1" style="width:100%">
+        </div>
+        <div class="column">
+        <img src="img/fold1_epoch001_test_roc.png" alt="Fold 2 Test Set Epoch 1" style="width:100%">
+        </div>
+        </div>
+        <div class="row">
+        <div class="column">
+        <img src="img/fold1_epoch050_train_roc.png" alt="Fold 2 Train Set Epoch 5" style="width:100%">
+        </div>
+        <div class="column">
+        <img src="img/fold1_epoch050_val_roc.png" alt="Fold 2 Val Set Epoch 5" style="width:100%">
+        </div>
+        <div class="column">
+        <img src="img/fold1_epoch050_test_roc.png" alt="Fold 2 Test Set Epoch 5" style="width:100%">
+        </div>
+        </div>
+
+    
+        <div class="row">
+        <div class="column">
+        <img src="img/fold2_epoch001_train_roc.png" alt="Fold 2 Train Set Epoch 1" style="width:100%">
+        </div>
+        <div class="column">
+        <img src="img/fold2_epoch001_val_roc.png" alt="Fold 2 Val Set Epoch 1" style="width:100%">
+        </div>
+        <div class="column">
+        <img src="img/fold2_epoch001_test_roc.png" alt="Fold 2 Test Set Epoch 1" style="width:100%">
+        </div>
+        </div>
+        <div class="row">
+        <div class="column">
+        <img src="img/fold2_epoch005_train_roc.png" alt="Fold 2 Train Set Epoch 5" style="width:100%">
+        </div>
+        <div class="column">
+        <img src="img/fold2_epoch005_val_roc.png" alt="Fold 2 Val Set Epoch 5" style="width:100%">
+        </div>
+        <div class="column">
+        <img src="img/fold2_epoch005_test_roc.png" alt="Fold 2 Test Set Epoch 5" style="width:100%">
+        </div>
+        </div>
+    <p>The transformer based model has a great memorization capacity and quickly achieves perfect performance on the training set, but is still able to generalize quite well to unseen patients (~75% to 80% Global AUC on test and validation sets), although the model starts overfiting and performance degrades after a few epochs. Very long training runs might be able to counter that overfitting, since transformers are prone to deep double descent. This is a <strong>good sign that scaling this model with more data would yield very good results</strong>.</p>
+    
+    <h1>Diffusion Convolutional Recurrent Neural Network (DCGRU)</h1>
+    <p>This model relies on graph diffusion on a fixed connectivity graph between the different channels (unlike the variable attention mechanisms inside the transformer), inside a modified Gated Recurrent Unit RNN unit. Chaining these units allows us to build a recurrent neural network, used in:</p>
+    <ul>
+        <li>A pretraining task that consists in predicting the next sequence DFT (Discrete Fourrier Transform)</li>
+        <li>A finetuning task that we modified from the orginal paper</li>
+    </ul>
     </main>
 </body>
 </html>

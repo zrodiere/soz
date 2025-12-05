@@ -45,6 +45,13 @@
   width: 600px;
 }
 
+.confmat {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  width: 400px;
+}
+
 /* Container for the columns */
 .row {
   display: flex; /* Better than floats */
@@ -71,4 +78,36 @@
     flex: 100%;
     max-width: 100%;
   }
+}
+.tg{
+    border-collapse:collapse;
+    border-spacing:0;
+    margin-left: auto;
+    margin-right: auto;
+}
+.tg td{
+    border-color:black;
+    border-style:solid;
+    border-width:1px;
+    font-family:Arial, sans-serif;
+    font-size:14px;
+    overflow:hidden;
+    padding:10px 5px;
+    word-break:normal;
+}
+.tg th{
+    border-color:black;
+    border-style:solid;
+    border-width:1px;
+    font-family:Arial, sans-serif;
+    font-size:14px;
+    font-weight:normal;
+    overflow:hidden;
+    padding:10px 5px;
+    word-break:normal;
+}
+.tg .tg-u5z2{
+    font-family:inherit;
+    text-align:center;
+    vertical-align:top
 }

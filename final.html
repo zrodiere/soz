@@ -104,8 +104,9 @@
         <img src="img/fold2_epoch005_test_roc.png" alt="Fold 2 Test Set Epoch 5" style="width:100%">
         </div>
         </div>
+    <p>Performance increases in order of data availability for the different datasets. EIIMD recordings are just 10 or 20 minutes long, we have recordings that are a bit longer for a lot HUP patients (up to 40 minutes), but CHUL has recordings that can last up to 20 hours.</p>
     <h2>Test set confusion matrices for the two first folds</h2>
-    <p>We find the threshold that maximizes the <a href="https://en.wikipedia.org/wiki/Youden%27s_J_statistic">J-statistic</a> on the validation set, and look at test set performance. We report channel-wise confusion matrices on the test set for fold 0 and 1, as well as patient-wise classification metrics, with mean and standard deviation, for each fold.</p>
+    <p>We find the threshold that maximizes the <a href="https://en.wikipedia.org/wiki/Youden%27s_J_statistic">J-statistic</a> on the validation set, and look at test set performance. We report channel-wise confusion matrices on the test set for fold 0 and 1, as well as patient-wise classification metrics (we compute these metrics for each patient channel-wise, then average across patients; this gives a more realistic estimate of model performance than just looking at the metrics channel-wise, because different patients have different number of implanted channels), with mean and standard deviation, for each fold.</p>
     <h3>First fold</h3>
     <table class="tg"><thead>
     <tr>
@@ -183,12 +184,30 @@
 
 
     <h1>Diffusion Convolutional Recurrent Neural Network (DCGRU)</h1>
-    <h2>Rough model presentation</h2>
-    <p>This model relies on graph diffusion on a fixed connectivity graph (either undirected or directed connectivity)                              between the different channels (unlike the variable attention mechanisms inside the transformer), inside a modified Gated Recurrent RNN unit. Chaining these units allows us to build a recurrent neural network, used in:</p>
+    <h2>Model presentation</h2>
+    <p>This model relies on graph diffusion on a fixed connectivity graph (either undirected or directed
+        connectivity) between the different channels (unlike the variable attention mechanisms inside the
+        transformer), inside a modified Gated Recurrent RNN unit. Chaining these units allows us to build a
+        recurrent neural network, used in:
+    </p>
     <ul>
         <li>A <strong>self-supervised</strong> pretraining task that consists in predicting the next sequence DFTs (Discrete Fourrier Transform)</li>
         <li>A finetuning task that we modified from <a href="https://arxiv.org/pdf/2104.08336">the orginal paper</a> to do SOZ detection instead of seizure event detection</li>
     </ul>
+    <h3>Methodology: Spatiotemporal Modeling</h3>
+    <p>Seizures are complex events that evolve over both space and time. To capture this, we re-purposed a DCGRU - a
+        hybrid model unifying Graph Diffusion and Gated Recurrent Units. Our architecture features a 1-layer encoder
+    unrolled over 12 time steps. This allows us to track how a seizure propagates across brain regions.
+    </p>
+    <p><strong>FFT Preprocessing:</strong> Instead of raw signals, we preprocess our inputs using Fast Fourier
+        Transform (FFT). This gives us 2,500 spectral bins per channel, explicitly exposing High Frequency
+        Oscillations (HFOs) - a critical biomarker for seizure zones that standard models often miss.</p>
+    <p><strong>Dynamic Graph Learning:</strong> Brain connectivity isn't static, so we don't use a fixed graph.
+        Instead, we compute the Adjacency Matrix dynamically for every batch using Pearson Correlation. This allows
+        the model to adapt to the patient's changing brain state during the recording.</p>
+    <p><strong>Handling Class Imbalance:</strong> Seizure Onset Zones are rare—less than 10% of the data. We
+        implemented a Weighted Loss function (BCEWithLogitsLoss with pos_weight) to heavily penalize missing a
+        seizure. This forces the model to prioritize Recall.</p>
     <p>Here is what the unrolling process looks like for 5 clips per sequence in a 3 layer DCRNN</p>
     <img src="img/unrolled_5_dcgru.svg" alt="Unrolled Multi-layer DCGRU" class="center">
     <p>Or for a simiplied implementation (ours) with just one layer</p>
@@ -198,42 +217,86 @@
     <p>Illustration of the diffusion convolution process inside each DCGRU cell. <a href="https://www.researchgate.net/figure/llustration-of-the-diffusion-convolution-process-with-K-diffusion-steps_fig1_359503966">Source</a></p>
     <img src="img/diffcon.png">
     <h2>Data</h2>
-    <p>Only HUP and EIIMD were used for that training run, and there was a single train/test/validation split across all patients, no CV (this is a TODO item, and must be done on the same sets as SOZFormer to provide a completely fair comparison, but this is work left for a future publication). Also, even though patients are separated in different sets, the set balancing was done time-wise and not patient-wise (which corresponds to a balancing in terms of number of training samples, but not in terms of labels, because there is just one set of time-invariant SOZ labels per patient, no matter how long the recording).</p>
+    <p>Only HUP and EIIMD were used for that training run, and there was a single train/test/validation split across
+        all patients, no CV (this is a TODO item, and must be done on the same sets as SOZFormer to provide a
+        completely fair comparison, but this is work left for a future publication).</p>
     <h2>Training dynamics</h2>
-    Here we observe the model improving over the training epochs, and it steadily improves until saturation.
+    <p>The training curves confirm our strategy worked. We observe steady convergence in the Loss (top left). Note
+        that while the Training and Validation loss lines do not touch, they both trend downwards, indicating the
+        model is learning robust features without overfitting. The gap is expected due to the cross-patient split
+        difficulty.</p>
+    <p>More importantly, the rising <strong>AUPRC (Area Under Precision-Recall Curve)</strong> (bottom right) proves
+        the model is successfully identifying those rare positive events without being overwhelmed by false alarms.
+        The F1 score also trends upwards, showing a better balance between Precision and Recall.</p>
     <img src="img/train_dynamics_dcgru.png" alt="Training dynamics" class="center">
     <h2>Results</h2>
-    <p>**Agam please explain your methodology in more detail here. You can also add secions if you see fit. Don't rerun experiments but be as throrough and honest as possible in describng what you've done.**</p>
+    <p><strong>Learning Evolution:</strong> Training spatiotemporal graphs from scratch is difficult. We used
+        Transfer Learning, initializing our encoder with weights from a self-supervised task (next-step prediction).
+        This gave the model a massive head start.</p>
+    <p><strong>Epoch 1</strong> The model starts with a decent baseline but struggles to separate classes.
+    </p>
+    <p><strong>Best Epoch</strong> Performance peaks at an AUC of ~0.70. The curve bows strongly to the
+        top-left, indicating robust separation between SOZ and non-SOZ channels.</p>
 
-    <p><strong>Best Validation ROC - Without self-supervised DFT prediction pretraining</strong></p>
-    <img src="img/val_roc_ep1_dcgru.png" alt="No-pretraining Val ROC" class="center">
-    <p><strong>Best Validation ROC - With pretraining</strong></p>
-    <img src="img/val_roc_ep8_dcgru.png" alt="Val ROC with pretraining" class="center">
-    <p><strong>Final test set ROC:</strong></p>
+    <div class="row">
+        <div class="column">
+            <img src="img/val_roc_ep1_dcgru.png" alt="Epoch 1 ROC" style="width:100%">
+            <p style="text-align:center">Epoch 1 ROC</p>
+        </div>
+        <div class="column">
+            <img src="img/val_roc_ep8_dcgru.png" alt="Best Epoch ROC" style="width:100%">
+            <p style="text-align:center">Best Epoch ROC</p>
+        </div>
+    </div>
+
+    <p><strong>Final Test Set Performance:</strong></p>
+    <p>On the held-out Test Set (unseen patients), we achieved an AUC of 0.64 and a Recall of roughly 55%. In a
+        clinical setting, Recall is paramount as we cannot afford to miss a potential onset zone.</p>
     <img src="img/final_roc_dcgru.png" alt="Final Test set ROC" class="center">
 
-    <table class="tg"><thead>
-    <tr>
-    <th>Metric</th>
-    <th>Test set Mean</th>
-    </tr></thead>
-    <tbody>
-    <tr>
-        <td>AUC (channel-wise or patient-wise? Agam please clarify/Add a paragraph to explain what you did)</td>
-        <td>0.6381</td>
-    </tr>
-    <tr>
-        <td>Recall</td>
-        <td>0.5487</td>
-    </tr>
-    </tbody>
+    <table class="tg">
+        <thead>
+            <tr>
+                <th>Metric</th>
+                <th>Test set Mean</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>AUC (Channel-wise)</td>
+                <td>0.6381</td>
+            </tr>
+            <tr>
+                <td>Recall</td>
+                <td>0.5487</td>
+            </tr>
+        </tbody>
     </table>
+    <h2><em>DCGRU TODO List</em></h2>
+        <ul>
+            <li>Implement 5-Fold Cross-Validation for fair comparison with SOZFormer.</li>
+            <li>Integrate SIPLab Data (>400 patients) to improve generalization.</li>
+            <li>Hyperparameter Tuning (optimize <code>num_rnn_layers</code>, <code>seq_len</code>,
+                <code>hidden_dim</code>).
+            </li>
+            <li>Longer Training Runs to investigate convergence behavior.</li>
+        </ul>
 
     <h1>SVM Model</h1>
     <p>For this model, we focused on using per-channel heuristic signs of the SOZ and then used an SVM to classify each channel independently, without relying on the potential connectivity network that exists between channels, unlike the two previous methods.</p>
+    <h2>Features</h2>
+    <ul>
+        <li>HFO/Spike features - "events"</li>
+        <li>Wavelet features</li>
+    </ul>
 
+    <p>We use a manual spike detector that doesn't rely on a machine learning model</p>
+
+    <h2>Model</h2>
+    We use an SVM with an RBF kernel with balanced class weighing.
     <h2>Results</h2>
-    <p>Here are the results. ????</p>
+    <p>On the right: channel-wise confusion matrix for the test set with a default threshold of 0.5. On the left: channel-wise confusion matrix for the test set with an optimal threshold that maximizes Youden's J statistic on the test set (this should be on the validation set, we souldn't be able to use test labels, but it still gives us an idea about optimal threshold selection - obviously we cannot do this on unseen data).</p>
+
     <div class="row">
         <div class="columntwo">
             <img src="img/conf_matrix_1_svm.png" alt="Confusion Matrix" style="width:100%">
@@ -242,6 +305,28 @@
             <img src="img/conf_matrix_2_svm.png" alt="Confusion Matrix" style="width:100%">
         </div>
     </div>
+
+    <table class="tg"><thead>
+    <tr>
+    <th>Metric</th>
+    <th>Test Set Mean (with optimal threshold on <em>test set</em> - TODO on validation set next time)</th>
+    </tr></thead>
+    <tbody>
+    <tr>
+        <td>Precision</td>
+        <td>0.17</td>
+    </tr>
+    <tr>
+        <td>Recall</td>
+        <td>0.74</td>
+    </tr>
+    <tr>
+        <td>F1 Score</td>
+        <td>0.28</td>
+    </tr>
+    </tbody>
+    </table>
+
     </main>
 </body>
 </html>

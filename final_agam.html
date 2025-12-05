@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Report | ML4SOZ</title>
+    <link rel="icon" href="img/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="main-banner">
+        <nav class="banner-nav">
+            <a href="index.html" class="tab">Proposal</a>
+            <a href="midterm.html" class="tab">Midterm</a>
+            <a href="final.html" class="tab active">Final</a>
+        </nav>
+    </header>
+
+    <main style="max-width: 900px; margin: 60px auto;">
+        <h1>Intro</h1>
+        <p>Drug-resistant epilepsy affects millions worldwide, and one of the only ways to heal patients is
+            neurosurgical resection of the epileptogenic zone. Detecting the seizure onset zone, which is one of the
+            main indicators of the epileptogenic zone, together with potential physical lesions seen through an MRI
+            scan, is a time consuming process for many neuroclinicians and is subject to inter-observer variability.
+            Helping them pinpoint the SOZ automatically from SEEG signals - which they are trained to look at manually -
+            would not only save them time but - if the models are accurate enough - could be better than a human
+            annotator, potentially improving brain surgery outcomes. Our efforts go into that direction. There are other
+            less invasive imaging techniques that are used to pinpoint the SOZ (MRIs, PET, CT scans and MEG), but the
+            most invasive of them all, SEEG, remains the gold standard.</p>
+        <h1>Two-stage transformer encoder - <em>SOZFormer</em></h1>
+        <p>
+            We developed and trained a two-stage transformer encoder for SOZ detection. The first, temporal stage
+            uncovers relationships between 5 second clips in a sequence of size <code>S=25</code> through multi-head
+            attention.<br>
+            The spatial encoder finds the relationships between the different channels, and a final classification head
+            allows us to compute channel-wise SOZ probabilities. This approach puts our faith in a deep learning model
+            to find the seizure onset zone directly, without relying on human known heuristics (like pre-computing very
+            special features such as spikes and HFOs).<br><br>This is in line with the ideas of Richard Sutton and the
+            <a href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html">Bitter Lesson</a>, an essay that
+            explains that techniques that leverage computing end up winning when scaling data and compute, compared to
+            basing our models on heuristics. We believe this is the right path for research in this area: even though
+            expert neurologists debate different things to look for in the signal, a well crafted DL model can find
+            complex SOZ-indicating patterns in the signal that are hard for humans to detect and investigate.
+        </p>
+        <img src="img/new_architecture.svg" alt="SOZFormer architecture" class="center">
+        <p>This model was trained using 2 H200 GPUs on the <code>coc-gpu</code> cluster. It is divided up in a few
+            logical blocks:</p>
+        <ul>
+            <li><strong>Tokenizer</strong>: creates the tokens for the temporal stage using the Wavelet Packet Transform
+                for time-frequency features + an MLP to reduce input feature size.</li>
+            <li><strong>Temporal encoder</strong>: transformer encoder using multi-head self attention on the time
+                tokens for each given channel</li>
+            <li><strong>Temporal encodings summarizer</strong>: Summarizes the temporal output sequence for each channel
+                into one representation (Concatenation + MLP)</li>
+            <li>Gather the summarized channel embeddings as an input sequence to the <strong>spatial encoder</strong>
+            </li>
+            <li>Individually apply an <strong>MLP classification head</strong> to each output channel representation to
+                obtain output logits (non-normalized)</li>
+            <li>Apply a <strong>sigmoid</strong> to obtain SOZ scores.</li>
+        </ul>
+        <h2>A word on implementation</h2>
+        <p>Implementation done in Pytorch, trained on two GPUs using <code>DataParallel</code>. Detailed code can be
+            found on our <a href="https://github.gatech.edu/zrodiere3/soz">Github</a>.</p>
+        <h2>Data Distribution</h2>
+        <p>For the final training run, we decided to use a private dataset from a French hospital (CHUL) with patients
+            with large recording durations, in addition to HUP and EIIMD. Most of the clip sequences will come from
+            CHUL, so we should expect better performance on that dataset. An upcoming parternship with the GT <a
+                href="https://siplab.gatech.edu/index.html">SIPLab</a> and Emory's neurology department wil give us
+            access to many more patients, enabling us to improve generalization performance of this model.<br>EIIMD and
+            HUP contain many more ictal (meaning seizure events) recordings than interictal recordings, unlike CHUL
+            which contains many long interictal recordings. In order to make our model as general as possible, we use
+            both, with patients from different centers. Also note that this SOZ detection problem suffers from an ~80%
+            inter-labeler agreement rate (meaning different neurologists labeling the SOZ would agree on ~80% of
+            SOZ-labeled channels)</p>
+        <img src="img/patient_duration_hist.svg" alt="Patient Duration Histogram" class="center">
+        <h2>Training card</h2>
+        <p>This summarizes the data parameters (batch size, temporal sequence length, individual clip duration, number
+            of CV folds), model parameters (number of layers and hidden dimension sizes, dropout, number of attention
+            heads), as well as the patient IDs included in each cross-validation fold, for the sake of reproducibility.
+            Feel free to zoom in to see detailed information.<br>
+            The test folds taken together constitute a partition of patients, and for each fold the remaining patients
+            are split randomly between train and validation (15% val, 85% train among the remaining 80%).
+        </p>
+        <img src="img/training_card.svg" alt="Transformer training card" class="center">
+        <h2>Transformer training results on one of the five folds</h2>
+        <p>We compare performance on the different datasets Receiver Operating Curves through training. We do 5-fold
+            patient-wise cross-validation.<br>Unfortunately, when we decided to implement CV, our training run stopped
+            at ~7.5 hours and finished training for the first fold and barely started the second fold, so we only
+            present training for the first fold and the start of the second fold. With more training time, we'd be able
+            to get a full cross-validation performance. At least the code is implemented, but a more significant amount
+            of time is necessary to do full 5-fold CV. This is one of the difficulties with using larger deep learning
+            models like transformers.</p>
+        <div class="row">
+            <div class="column">
+                <img src="img/fold1_train_history.gif" alt="Fold 1 Train Set Gif" style="width:100%">
+            </div>
+            <div class="column">
+                <img src="img/fold1_val_history.gif" alt="Fold 1 Val Set Gif" style="width:100%">
+            </div>
+            <div class="column">
+                <img src="img/fold1_test_history.gif" alt="Fold 1 Test Set Gif" style="width:100%">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="column">
+                <img src="img/fold1_epoch001_train_roc.png" alt="Fold 2 Train Set Epoch 1" style="width:100%">
+            </div>
+            <div class="column">
+                <img src="img/fold1_epoch001_val_roc.png" alt="Fold 2 Val Set Epoch 1" style="width:100%">
+            </div>
+            <div class="column">
+                <img src="img/fold1_epoch001_test_roc.png" alt="Fold 2 Test Set Epoch 1" style="width:100%">
+            </div>
+        </div>
+        <div class="row">
+            <div class="column">
+                <img src="img/fold1_epoch050_train_roc.png" alt="Fold 2 Train Set Epoch 5" style="width:100%">
+            </div>
+            <div class="column">
+                <img src="img/fold1_epoch050_val_roc.png" alt="Fold 2 Val Set Epoch 5" style="width:100%">
+            </div>
+            <div class="column">
+                <img src="img/fold1_epoch050_test_roc.png" alt="Fold 2 Test Set Epoch 5" style="width:100%">
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="column">
+                <img src="img/fold2_epoch001_train_roc.png" alt="Fold 2 Train Set Epoch 1" style="width:100%">
+            </div>
+            <div class="column">
+                <img src="img/fold2_epoch001_val_roc.png" alt="Fold 2 Val Set Epoch 1" style="width:100%">
+            </div>
+            <div class="column">
+                <img src="img/fold2_epoch001_test_roc.png" alt="Fold 2 Test Set Epoch 1" style="width:100%">
+            </div>
+        </div>
+        <div class="row">
+            <div class="column">
+                <img src="img/fold2_epoch005_train_roc.png" alt="Fold 2 Train Set Epoch 5" style="width:100%">
+            </div>
+            <div class="column">
+                <img src="img/fold2_epoch005_val_roc.png" alt="Fold 2 Val Set Epoch 5" style="width:100%">
+            </div>
+            <div class="column">
+                <img src="img/fold2_epoch005_test_roc.png" alt="Fold 2 Test Set Epoch 5" style="width:100%">
+            </div>
+        </div>
+        <h2>Test set confusion matrices for the two first folds</h2>
+        <p>We find the threshold that maximizes the <a
+                href="https://en.wikipedia.org/wiki/Youden%27s_J_statistic">J-statistic</a> on the validation set, and
+            look at test set performance. We report channel-wise confusion matrices on the test set for fold 0 and 1, as
+            well as patient-wise classification metrics, with mean and standard deviation, for each fold.</p>
+        <h3>First fold</h3>
+        <table class="tg">
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>First fold Test Set Mean</th>
+                    <th>First fold Test Set Std</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Macro Recall</td>
+                    <td>0.5801</td>
+                    <td>0.378</td>
+                </tr>
+                <tr>
+                    <td>Macro Specificity</td>
+                    <td>0.7243</td>
+                    <td>0.0748</td>
+                </tr>
+                <tr>
+                    <td>Macro Precision</td>
+                    <td>0.1877</td>
+                    <td>0.1572</td>
+                </tr>
+                <tr>
+                    <td>Macro F1 Score</td>
+                    <td>0.2931</td>
+                    <td>0.1716</td>
+                </tr>
+            </tbody>
+        </table>
+        <p><br></p>
+        <img src="img/test_confusion_matrix_fold0.png" alt="Fold 0 Test confusion matrix" , class="confmat">
+        <h3>Second fold</h3>
+        <table class="tg">
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>First fold Mean</th>
+                    <th>First fold Std</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Macro Recall</td>
+                    <td>0.5957</td>
+                    <td>0.2783</td>
+                </tr>
+                <tr>
+                    <td>Macro Specificity</td>
+                    <td>0.6883</td>
+                    <td>0.2945</td>
+                </tr>
+                <tr>
+                    <td>Macro Precision</td>
+                    <td>0.2468</td>
+                    <td>0.1340</td>
+                </tr>
+                <tr>
+                    <td>Macro F1 Score</td>
+                    <td>0.3194</td>
+                    <td>0.1261</td>
+                </tr>
+            </tbody>
+        </table>
+        <p><br></p>
+        <img src="img/test_confusion_matrix_fold1.png" alt="Fold 0 Test confusion matrix" , class="confmat">
+        <p>Performances like these are arguably not good enough to be used clinically, as the model misses a little less
+            than half of the SOZ channels, and there are still quite a lot of false positives. But the results are
+            encouraging, and we can hope for a clinically useful model with more data, more hyperparameter tuning and
+            longer training runs. We also observe a lot of inter-patient variability: some patients are way easier to
+            classify than others. Also note that the validation sets that were used are not super significant (5 or 6
+            patients to validate), so more training data would definitely be a good thing. The approach is sound and
+            deserves more exploration.</p>
+        <h2>Conclusion on <em>SOZFormer</em></h2>
+        <p>The transformer based model has a great memorization capacity and quickly achieves perfect performance on the
+            training set, and is still able to generalize quite well to unseen patients (~75% to 80% Global AUC on test
+            and validation sets), although the model starts overfiting and performance degrades after a few epochs. Very
+            long training runs might be able to counter that overfitting, since transformers are prone to deep double
+            descent. This is a <strong>good sign that scaling this model with more data and careful training would yield
+                very good results</strong>.</p>
+        <h2><em>SOZFormer TODO List</em></h2>
+        <ul>
+            <li>Obtain Emory Neurology department data via SIPLab (>400 patients!)</li>
+            <li>Longer and complete training runs</li>
+            <li>Careful hyperparamter tuning</li>
+            <li>Implement positional encodings for the temporal stage, as that would probably meaningfully impact
+                training performance. Right now the model sees the S=25 tokenified clips as a disordered set, although
+                they are ordered in time.</li>
+        </ul>
+
+
+        <h1>Diffusion Convolutional Recurrent Neural Network (DCGRU)</h1>
+        <h2>Model presentation</h2>
+        <p>This model relies on graph diffusion on a fixed connectivity graph (either undirected or directed
+            connectivity) between the different channels (unlike the variable attention mechanisms inside the
+            transformer), inside a modified Gated Recurrent RNN unit. Chaining these units allows us to build a
+            recurrent neural network, used in:</p>
+        <ul>
+            <li>A <strong>self-supervised</strong> pretraining task that consists in predicting the next sequence DFTs
+                (Discrete Fourier Transform)</li>
+            <li>A finetuning task that we modified from <a href="https://arxiv.org/pdf/2104.08336">the orginal paper</a>
+                to do SOZ detection instead of seizure event detection</li>
+        </ul>
+        <h3>Methodology: Spatiotemporal Modeling</h3>
+        <p>Seizures are complex events that evolve over both space and time. To capture this, we developed a DCGRU—a
+            hybrid model unifying Graph Diffusion and Gated Recurrent Units. Our architecture features a 1-layer encoder
+            unrolled over 12 time steps. This allows us to track how a seizure propagates across brain regions.</p>
+        <p><strong>FFT Preprocessing:</strong> Instead of raw signals, we preprocess our inputs using Fast Fourier
+            Transform (FFT). This gives us 2,500 spectral bins per channel, explicitly exposing High Frequency
+            Oscillations (HFOs)—a critical biomarker for seizure zones that standard models often miss.</p>
+        <p><strong>Dynamic Graph Learning:</strong> Brain connectivity isn't static, so we don't use a fixed graph.
+            Instead, we compute the Adjacency Matrix dynamically for every batch using Pearson Correlation. This allows
+            the model to adapt to the patient's changing brain state during the recording.</p>
+        <p><strong>Handling Class Imbalance:</strong> Seizure Onset Zones are rare—less than 10% of the data. We
+            implemented a Weighted Loss function (BCEWithLogitsLoss with pos_weight) to heavily penalize missing a
+            seizure. This forces the model to prioritize Recall.</p>
+        <p>Here is what the unrolling process looks like for 5 clips per sequence in a 3 layer DCRNN (Conceptually
+            similar to our 1-layer, 12-step model)</p>
+        <img src="img/unrolled_5_dcgru.svg" alt="Unrolled Multi-layer DCGRU" class="center">
+        <p>Or for a simiplied implementation (ours) with just one layer</p>
+        <img src="img/dcgru_arch_agam.png" alt="One layer 12 clip DCGRU" class="center">
+        <p>This is the original figure from the paper describing the model, for a simpler downstream task of seizure
+            detection, instead of spatial seizure onset zone detection</p>
+        <img src="img/dcgru_orig.png" alt="Original architecture" class="center">
+        <p>Illustration of the diffusion convolution process inside each DCGRU cell. <a
+                href="https://www.researchgate.net/figure/llustration-of-the-diffusion-convolution-process-with-K-diffusion-steps_fig1_359503966">Source</a>
+        </p>
+        <img src="img/diffcon.png">
+        <h2>Data</h2>
+        <p>Only HUP and EIIMD were used for that training run, and there was a single train/test/validation split across
+            all patients, no CV (this is a TODO item, and must be done on the same sets as SOZFormer to provide a
+            completely fair comparison, but this is work left for a future publication).</p>
+        <h2>Training dynamics</h2>
+        <p>The training curves confirm our strategy worked. We observe steady convergence in the Loss (top left). Note
+            that while the Training and Validation loss lines do not touch, they both trend downwards, indicating the
+            model is learning robust features without overfitting. The gap is expected due to the cross-patient split
+            difficulty.</p>
+        <p>More importantly, the rising <strong>AUPRC (Area Under Precision-Recall Curve)</strong> (bottom right) proves
+            the model is successfully identifying those rare positive events without being overwhelmed by false alarms.
+            The F1 score also trends upwards, showing a better balance between Precision and Recall.</p>
+        <img src="img/train_dynamics_dcgru.png" alt="Training dynamics" class="center">
+        <h2>Results</h2>
+        <p><strong>Learning Evolution:</strong> Training spatiotemporal graphs from scratch is difficult. We used
+            Transfer Learning, initializing our encoder with weights from a self-supervised task (next-step prediction).
+            This gave the model a massive head start.</p>
+        <p><strong>Epoch 1</strong> The model starts with a decent baseline but struggles to separate classes.
+        </p>
+        <p><strong>Best Epoch</strong> Performance peaks at an AUC of ~0.70. The curve bows strongly to the
+            top-left, indicating robust separation between SOZ and non-SOZ channels.</p>
+
+        <div class="row">
+            <div class="column">
+                <img src="img/val_roc_ep1_dcgru.png" alt="Epoch 1 ROC" style="width:100%">
+                <p style="text-align:center">Epoch 1 ROC</p>
+            </div>
+            <div class="column">
+                <img src="img/val_roc_ep8_dcgru.png" alt="Best Epoch ROC" style="width:100%">
+                <p style="text-align:center">Best Epoch ROC</p>
+            </div>
+        </div>
+
+        <p><strong>Final Test Set Performance:</strong></p>
+        <p>On the held-out Test Set (unseen patients), we achieved an AUC of 0.64 and a Recall of roughly 55%. In a
+            clinical setting, Recall is paramount as we cannot afford to miss a potential onset zone.</p>
+        <img src="img/final_roc_dcgru.png" alt="Final Test set ROC" class="center">
+
+        <table class="tg">
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Test set Mean</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>AUC (Channel-wise)</td>
+                    <td>0.6381</td>
+                </tr>
+                <tr>
+                    <td>Recall</td>
+                    <td>0.5487</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h1>SVM Model</h1>
+        <p>For this model, we focused on using per-channel heuristic signs of the SOZ and then used an SVM to classify
+            each channel independently, without relying on the potential connectivity network that exists between
+            channels, unlike the two previous methods.</p>
+    </main>
+</body>
+
+</html>

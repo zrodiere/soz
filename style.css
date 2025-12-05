@@ -68,13 +68,19 @@
 }
 
 .columntwo {
-  flex: 50%; /* Takes 1/3 of the width */
+  flex: 50%; /* Takes 1/2 of the width */
   max-width: 50%;
   padding: 0 5px; /* Adds space between images */
   box-sizing: border-box; 
 }
 
 .column img {
+  width: 100%; /* Make image fill the container width */
+  height: auto; /* Maintain aspect ratio */
+  display: block; /* Removes tiny gap under image */
+}
+
+.columntwo img {
   width: 100%; /* Make image fill the container width */
   height: auto; /* Maintain aspect ratio */
   display: block; /* Removes tiny gap under image */

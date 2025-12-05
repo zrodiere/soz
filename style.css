@@ -45,16 +45,30 @@
   width: 600px;
 }
 
- /* Three image containers (use 25% for four, and 50% for two, etc) */
-.column {
-  float: left;
-  width: 33.33%;
-  padding: 0px;
+/* Container for the columns */
+.row {
+  display: flex; /* Better than floats */
+  flex-wrap: wrap;
+  margin: 0 -5px; /* Offset padding for perfect alignment */
 }
 
-/* Clear floats after image containers */
-.row::after {
-  content: "";
-  clear: both;
-  display: table;
-} 
+/* Three image containers */
+.column {
+  flex: 33.33%; /* Takes 1/3 of the width */
+  max-width: 33.33%;
+  padding: 0 5px; /* Adds space between images */
+  box-sizing: border-box; 
+}
+
+.column img {
+  width: 100%; /* Make image fill the container width */
+  height: auto; /* Maintain aspect ratio */
+  display: block; /* Removes tiny gap under image */
+}
+
+@media screen and (max-width: 600px) {
+  .column {
+    flex: 100%;
+    max-width: 100%;
+  }
+}

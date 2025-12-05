@@ -22,7 +22,7 @@
             We developed and trained a two-stage transformer encoder for SOZ detection. The first, temporal stage uncovers relationships between 5 second clips in a sequence of size <code>S=25</code> through multi-head attention.<br>
             The spatial encoder finds the relationships between the different channels, and a final classification head allows us to compute channel-wise SOZ probabilities. This approach puts our faith in a deep learning model to find the seizure onset zone directly, without relying on human known heuristics (like pre-computing very special features such as spikes and HFOs).<br>This is in line with the ideas of Richard Sutton and the <a href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html">Bitter Lesson</a>, an essay that explains that techniques that leverage computing end up winning when scaling data and compute, compared to basing our models on heuristics. We believe this is the right path for research in this area: even though expert neurologists debate different things to look for in the signal, a well crafted DL model can find complex SOZ-indicating patterns in the signal that are hard for humans to detect and investigate.
         </p>
-        <img src="img/new_architecture.svg" alt="SOZFormer architecture" class="center" width="500">
+        <img src="img/new_architecture.svg" alt="SOZFormer architecture" class="center">
         <p>This model was trained using 2 H200 GPUs on the <code>coc-gpu</code> cluster. It is divided up in a few logical blocks:</p>
         <ul>
             <li><strong>Tokenizer</strong>: creates the tokens for the temporal stage using the Wavelet Packet Transform for time-frequency features + an MLP to reduce input feature size.</li>

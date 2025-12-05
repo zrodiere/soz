@@ -19,10 +19,13 @@
     <main style="max-width: 900px; margin: 60px auto;">
         <h1>Intro</h1>
         <p>Drug-resistant epilepsy affects millions worldwide, and one of the only ways to heal patients is neurosurgical resection of the epileptogenic zone. Detecting the seizure onset zone, which is one of the main indicators of the epileptogenic zone - together with potential physical lesions seen through an MRI scan - is a time consuming process for many neuroclinicians and is subject to inter-observer variability. Helping them pinpoint the SOZ automatically from SEEG signals - which they are trained to look at manually - would not only save them time but - if the models are accurate enough - could be better than a human annotator, potentially improving brain surgery outcomes. Our efforts go into that direction. There are other less invasive imaging techniques that are used to pinpoint the SOZ (MRIs, PET, CT scans and MEG), but the most invasive of them all, SEEG, remains the gold standard.</p>
+        
+        <h1>Problem definition</h1>
+        <p>We are given multi-variate stereo-EEG time series, with a variable number of channels, duration, and outside and during seizure events. We want to predict for each channel of that time series, the likelihood that is part of the SOZ. We aim to develop a method that reliably generalizes to unseen patients, and that can train across a diverse set of patients from different centers.</p>
         <h1>Two-stage transformer encoder - <em>SOZFormer</em></h1>
         <p>
             We developed and trained a two-stage transformer encoder for SOZ detection. The first, temporal stage uncovers relationships between 5 second clips in a sequence of size <code>S=25</code> through multi-head attention.<br>
-            The spatial encoder finds the relationships between the different channels, and a final classification head allows us to compute channel-wise SOZ probabilities. This approach puts our faith in a deep learning model to find the seizure onset zone directly, without relying on human known heuristics (like pre-computing very special features such as spikes and HFOs).<br><br>This is in line with the ideas of Richard Sutton and the <a href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html">Bitter Lesson</a>, an essay that explains that techniques that leverage computing end up winning when scaling data and compute, compared to basing our models on heuristics. We believe this is the right path for research in this area: even though expert neurologists debate different things to look for in the signal, a well crafted DL model can find complex SOZ-indicating patterns in the signal that are hard for humans to detect and investigate.
+            The spatial encoder finds the relationships between the different channels, and a final classification head allows us to compute channel-wise by averaging performance across training sequences SOZ probabilities. This approach puts our faith in a deep learning model to find the seizure onset zone directly, without relying on human known heuristics (like pre-computing very special features such as spikes and HFOs).<br><br>This is in line with the ideas of Richard Sutton and the <a href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html">Bitter Lesson</a>, an essay that explains that techniques that leverage computing end up winning when scaling data and compute, compared to basing our models on heuristics. We believe this is the right path for research in this area: even though expert neurologists debate different things to look for in the signal, a well crafted DL model can find complex SOZ-indicating patterns in the signal that are hard for humans to detect and investigate.
         </p>
         <img src="img/new_architecture.svg" alt="SOZFormer architecture" class="center">
         <p>This model was trained using 2 H200 GPUs on the <code>coc-gpu</code> cluster. It is divided up in a few logical blocks:</p>
@@ -290,7 +293,7 @@
         <li>Wavelet features</li>
     </ul>
 
-    <p>We use a manual spike detector that doesn't rely on a machine learning model</p>
+    <p>We use an algorithmic spike detector that doesn't rely on a machine learning model, then used the per-channel spike counts as a feature for training, as well as WPT based per-channel features.</p>
 
     <h2>Model</h2>
     We use an SVM with an RBF kernel with balanced class weighing.
@@ -305,11 +308,11 @@
             <img src="img/conf_matrix_2_svm.png" alt="Confusion Matrix" style="width:100%">
         </div>
     </div>
-
+    <p><br></p>
     <table class="tg"><thead>
     <tr>
     <th>Metric</th>
-    <th>Test Set Mean (with optimal threshold on <em>test set</em> - TODO on validation set next time)</th>
+    <th>Test Set Mean (with optimal threshold on <em>test set</em> - TODO on validation)</th>
     </tr></thead>
     <tbody>
     <tr>
@@ -327,6 +330,31 @@
     </tbody>
     </table>
 
+    <h1>Contribution table</h1>
+    <table class="tg">
+    <tbody>
+    <tr>
+        <td>Zacharie Rodiere</td>
+        <td>Developed the SOZFormer, Cross-Validation and plotting logic. Wrote most of the final report.</td>
+    </tr>
+    <tr>
+        <td>Agam Saraf</td>
+        <td>Implemented DCGRU for SOZ detection and contributed to final report.</td>
+    </tr>
+    <tr>
+        <td>Austin Tsang</td>
+        <td>Helped out with the transformer model early on (start implementation that had to be redone). No contributions to the final report.</td>
+    </tr>
+    <tr>
+        <td>Anna Alexiou</td>
+        <td>Worked on RFV SVM implementation. No contributions to the final report.</td>
+    </tr>
+    <tr>
+        <td>Tyler Warner</td>
+        <td>Worked on SVM features. No contributions to the final report.</td>
+    </tr>
+    </tbody>
+    </table>
     </main>
 </body>
 </html>

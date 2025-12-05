@@ -195,7 +195,7 @@
     </p>
     <ul>
         <li>A <strong>self-supervised</strong> pretraining task that consists in predicting the next sequence DFTs (Discrete Fourrier Transform)</li>
-        <li>A finetuning task that we modified from <a href="https://arxiv.org/pdf/2104.08336">the orginal paper</a> to do SOZ detection instead of seizure event detection</li>
+        <li>A finetuning task that we modified from <a href="https://arxiv.org/pdf/2104.08336">the original paper</a> to do SOZ detection instead of seizure event detection</li>
     </ul>
     <h3>Methodology: Spatiotemporal Modeling</h3>
     <p>Seizures are complex events that evolve over both space and time. To capture this, we re-purposed a DCGRU - a
@@ -283,6 +283,7 @@
                 <code>hidden_dim</code>).
             </li>
             <li>Longer Training Runs to investigate convergence behavior.</li>
+            <li>Use the same CV logic and metrics as for the SOZFormer (5-fold CV) and use patient-averaged performance instead of channel-wise metrics</li>
         </ul>
 
     <h1>SVM Model</h1>
@@ -330,12 +331,58 @@
     </tbody>
     </table>
 
+    <h1>Project Conclusion & Future Outlook</h1>
+        <p>We are extremely proud of the progress achieved during this course. We have successfully established strong
+            baselines with our SVM and DCGRU models and laid the groundwork for a robust benchmarking pipeline for
+            Seizure Onset Zone detection. We remain confident in the high-impact publication potential of our work,
+            particularly the SOZFormer architecture. We are committed to continuing this research, refining our models,
+            and rigorously validating our results until the work is publication-ready. Several team members plan to
+            carry this momentum forward, with the specific goal of submitting our findings to NeurIPS.</p>
+    
+    <h1>References</h1>
+    <ul>
+        <li>
+            Tang, S., Dunnmon, J., Saab, K. K., Zhang, X., Huang, Q., Dubost, F., Rubin, D., & Lee-Messer, C. (2022). 
+            <strong>Self-Supervised Graph Neural Networks for Improved Electroencephalographic Seizure Analysis.</strong> 
+            <em>International Conference on Learning Representations (ICLR)</em>.
+            <br>
+            Available at: <a href="https://openreview.net/forum?id=k9bx1EfHI_-" target="_blank">https://openreview.net/forum?id=k9bx1EfHI_-</a>
+        </li>
+        <li>
+            Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., & Polosukhin, I. (2017). 
+            <strong>Attention is All you Need.</strong> 
+            <em>Advances in Neural Information Processing Systems (NIPS)</em>.
+            <br>
+            Available at: <a href="https://proceedings.neurips.cc/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html" target="_blank">https://proceedings.neurips.cc/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html</a>
+        </li>
+        <li>
+            Wang, Y., Yang, Y., Li, S., Su, Z., Guo, J., Wei, P., Huang, J., Kang, G., & Zhao, G. (2022). 
+            <strong>Automatic Localization of Seizure Onset Zone Based on Multi-Epileptogenic Biomarkers Analysis of Single-Contact from Interictal SEEG.</strong> 
+            <em>Bioengineering</em>.
+            <br>
+            Available at: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9774098/pdf/bioengineering-09-00769.pdf" target="_blank">https://pmc.ncbi.nlm.nih.gov/articles/PMC9774098/pdf/bioengineering-09-00769.pdf</a>
+        </li>
+        <li>
+            Bernabei, J. M., Li, A., Revell, A. Y., Smith, R. J., Gunnarsdottir, K. M., Ong, I. Z., Davis, K. A., Sinha, N., Sarma, S., & Litt, B. (2022). 
+            <strong>HUP iEEG Epilepsy Dataset.</strong> 
+            <em>OpenNeuro</em>.
+            <br>
+            Available at: <a href="https://nemar.org/dataexplorer/detail?dataset_id=ds003876" target="_blank">https://nemar.org/dataexplorer/detail?dataset_id=ds003876</a>
+        </li>
+        <li>
+            Bernabei, J. M., Li, A., Revell, A. Y., Smith, R. J., Gunnarsdottir, K. M., Ong, I. Z., Davis, K. A., Sinha, N., Sarma, S., & Litt, B. (2022). 
+            <strong>HUP iEEG Epilepsy Dataset.</strong> 
+            <em>OpenNeuro</em>.
+            <br>
+            Available at: <a href="https://nemar.org/dataexplorer/detail?dataset_id=ds004100" target="_blank">https://nemar.org/dataexplorer/detail?dataset_id=ds004100</a>
+        </li>
+    </ul>
     <h1>Contribution table</h1>
     <table class="tg">
     <tbody>
     <tr>
         <td>Zacharie Rodiere</td>
-        <td>Developed the SOZFormer, Cross-Validation and plotting logic. Wrote most of the final report.</td>
+        <td>Developed the SOZFormer, Cross-Validation and plotting logic. Wrote 90% of the final report.</td>
     </tr>
     <tr>
         <td>Agam Saraf</td>

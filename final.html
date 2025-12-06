@@ -6,6 +6,20 @@
     <title>Final Report | ML4SOZ</title>
     <link rel="icon" href="img/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.min.css" integrity="sha384-WcoG4HRXMzYzfCgiyfrySxx90XSl2rxY5mnVY5TwtWE6KLrArNKn0T/mOgNL0Mmi" crossorigin="anonymous">
+
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.min.js" integrity="sha384-J+9dG2KMoiR9hqcFao0IBLwxt6zpcyN68IgwzsCSkbreXUjmNVRhPFTssqdSGjwQ" crossorigin="anonymous"></script>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous"
+        onload="renderMathInElement(document.body, {
+            // OPTIONAL: This config enables single $ for inline math
+            delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '$', right: '$', display: false},
+                {left: '\\(', right: '\\)', display: false},
+                {left: '\\[', right: '\\]', display: true}
+            ]
+        });"></script>
 </head>
 <body>
     <header class="main-banner">
@@ -42,6 +56,33 @@
         <h2>Data Distribution</h2>
         <p>For the final training run, we decided to use a private dataset from a French hospital (CHUL) with patients with large recording durations, in addition to HUP and EIIMD. Most of the clip sequences will come from CHUL, so we should expect better performance on that dataset. An upcoming parternship with the GT  <a href="https://siplab.gatech.edu/index.html">SIPLab</a> and Emory's neurology department wil give us access to many more patients, enabling us to improve generalization performance of this model.<br>EIIMD and HUP contain many more ictal (meaning seizure events) recordings than interictal recordings, unlike CHUL which contains many long interictal recordings. In order to make our model as general as possible, we use both, with patients from different centers. Also note that this SOZ detection problem suffers from an ~80% inter-labeler agreement rate (meaning different neurologists labeling the SOZ would agree on ~80% of SOZ-labeled channels)</p>
         <img src="img/patient_duration_hist.svg" alt="Patient Duration Histogram" class="center">
+        <h2>A special loss function</h2>
+        <p>Our channel classification problem is heavily unbalanced, and only ~10% of stereotactic contacts in a given patient are part of the SOZ. To address that, we employ a <a href="https://ai.meta.com/research/publications/focal-loss-for-dense-object-detection/">focal</a> and <a href="https://openaccess.thecvf.com/content_CVPR_2019/html/Cui_Class-Balanced_Loss_Based_on_Effective_Number_of_Samples_CVPR_2019_paper.html">class-balanced</a> binary cross-entropy loss. This loss function down-weights the contribution of easy examples and focuses training on hard negatives. 
+        The formulation is given by:
+        </p>
+
+        $$
+        L_{\text{FCBBCE}} = -\frac{1}{| I |} \sum_{i \in I} {w_i}^{CB} (1-{p_t}^i)^\gamma \log({p_t}^i)
+        $$
+        <br>
+        $$
+        w_i^{CB} = \frac{1 - \beta}{1 - \beta^{N_{y_i}}} \quad \text{$\beta \in [0,1[$ tunable hyperparameter, $N_{y_i}$ number of examples in the batch with same label as $i$}
+        $$
+        <br>
+        <p>
+            Here, $w_i^{CB}$ represents the class-balancing weight, and $\gamma$ is the focusing parameter. 
+            The term ${p_t}^i$ reflects the model's estimated probability for the true class, defined conditionally 
+            based on the ground truth label $y_i$:
+        </p>
+
+        $$
+        {p_t}^i = p_i \mathbb{1}[y_i = 1] + (1-p_i) \mathbb{1}[y_i=0]
+        $$
+        <p>
+            In this context, $\mathbb{1}[\cdot]$ denotes the indicator function, which evaluates to 1 if the condition is met and 0 otherwise.
+        </p>
+
+        <p>For this training run, we slightly simplified the loss by not using the focal power ($\gamma=0$), and we set a reasonable class balancing with $\beta=0.999$.</p>
         <h2>Training card</h2>
         <p>This summarizes the data parameters (batch size, temporal sequence length, individual clip duration, number of CV folds), model parameters (number of layers and hidden dimension sizes, dropout, number of attention heads), as well as the patient IDs included in each cross-validation fold, for the sake of reproducibility. Feel free to zoom in to see detailed information.<br>
         The test folds taken together constitute a partition of patients, and for each fold the remaining patients are split randomly between train and validation (15% val, 85% train among the remaining 80%).
@@ -375,6 +416,20 @@
             <em>OpenNeuro</em>.
             <br>
             Available at: <a href="https://nemar.org/dataexplorer/detail?dataset_id=ds004100" target="_blank">https://nemar.org/dataexplorer/detail?dataset_id=ds004100</a>
+        </li>
+        <li>
+            Lin, T.-Y., Goyal, P., Girshick, R., He, K., & Dollár, P. (2017). 
+            <strong>Focal Loss for Dense Object Detection.</strong> 
+            <em>International Conference on Computer Vision (ICCV)</em>.
+            <br>
+            Available at: <a href="https://ai.meta.com/research/publications/focal-loss-for-dense-object-detection/" target="_blank">https://ai.meta.com/research/publications/focal-loss-for-dense-object-detection/</a>
+        </li>
+        <li>
+            Cui, Y., Jia, M., Lin, T.-Y., Song, Y., & Belongie, S. (2019). 
+            <strong>Class-Balanced Loss Based on Effective Number of Samples.</strong> 
+            <em>Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)</em>.
+            <br>
+            Available at: <a href="https://openaccess.thecvf.com/content_CVPR_2019/html/Cui_Class-Balanced_Loss_Based_on_Effective_Number_of_Samples_CVPR_2019_paper.html" target="_blank">https://openaccess.thecvf.com/content_CVPR_2019/html/Cui_Class-Balanced_Loss_Based_on_Effective_Number_of_Samples_CVPR_2019_paper.html</a>
         </li>
     </ul>
     <h1>Contribution table</h1>
